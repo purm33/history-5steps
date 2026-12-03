@@ -129,6 +129,22 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .rk td.tot{color:var(--jade);font-weight:700}
 .note{font-size:14px;color:var(--soft);text-align:center;margin-top:12px}
 .danger{background:#b3261e}
+.write{max-width:820px;margin:0 auto;background:var(--bg);border-radius:24px;padding:clamp(18px,3vw,32px);box-shadow:0 10px 0 rgba(0,0,0,.18)}
+.write h2{font-size:clamp(30px,4vw,42px);color:var(--red);text-align:center}
+.wq{text-align:center;font-size:clamp(18px,2.2vw,22px);line-height:1.6;margin:12px 0 18px}
+.wpick .tb{opacity:.55}.wpick .tb.picked{opacity:1;outline:5px solid var(--red);outline-offset:3px}
+.wlab{display:block;font:22px "Black Han Sans",sans-serif;margin:22px 0 8px}
+#wtxt{width:100%;min-height:170px;font:20px/1.6 "Gowun Dodum",sans-serif;padding:14px 16px;border-radius:16px;border:3px solid var(--line);background:var(--card);color:var(--ink);resize:vertical}
+#wtxt:focus{outline:none;border-color:var(--gold)}
+.wfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+#wcnt{color:var(--soft)}
+.oph{font-size:26px;margin:28px 0 12px}
+.ops{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.op{border-radius:16px;padding:14px 16px;border:3px solid}
+.op b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:19px}
+.op p{margin:6px 0 0;font-size:17px;line-height:1.55;white-space:pre-wrap}
+.osun{background:color-mix(in srgb,#ffc928 22%,var(--bg));border-color:#ffc928}
+.omoon{background:color-mix(in srgb,#2b3a7a 14%,var(--bg));border-color:#2b3a7a}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes pop{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:rotate(-4deg)}}
 .stamp{animation:pop .4s ease-out}
@@ -212,6 +228,7 @@ const TEACHER=location.hash==='#teacher';
 let db=null;
 try{if(window.firebase&&!DB_URL.startsWith('__'))db=firebase.initializeApp({databaseURL:DB_URL}).database()}catch(e){console.error(e)}
 let me=null;try{me=sessionStorage.getItem('silla-me')}catch(e){}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function rec(o){if(!db||!me||TEACHER)return;o.num=+me;o.at=Date.now();db.ref('silla/'+me).update(o).catch(e=>console.error(e))}
 function login(){
   $('game').innerHTML=`<div class="login"><h2>몇 번인가요?</h2><p>내 번호를 입력하고 도전을 시작하세요.<br>이름은 쓰지 않아요.</p>
@@ -331,6 +348,25 @@ function drawScale(){
 }
 function tilt(){const target=Math.max(-16,Math.min(16,(bins[0].length-bins[1].length)*6)),from=ang,t0=performance.now();
   const step=t=>{const k=Math.min(1,(t-t0)/600),e=1-Math.pow(1-k,3);ang=from+(target-from)*e+Math.sin(k*Math.PI*3)*(1-k)*3;drawScale();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function showWrite(){
+  let side='';
+  $('think').innerHTML=`<div class="sky"><div class="write">
+   <h2>나의 생각 쓰기</h2>
+   <p class="wq">저울은 <b class="lt">빛 ${bins[1].length}</b> : <b class="dk">그림자 ${bins[0].length}</b>! 하지만 카드 수만으로 정할 수는 없어요.<br><b>신라의 삼국통일, 나는 어느 쪽이 더 크다고 생각하나요?</b></p>
+   <div class="tbtns wpick"><button class="tb sun" data-s="빛">${SUN}<span>빛이 더 커요<small>잘한 점</small></span></button><button class="tb moon" data-s="그림자">${MOON}<span>그림자가 더 커요<small>아쉬운 점</small></span></button></div>
+   <label class="wlab" for="wtxt">그렇게 생각한 까닭을 써 보세요.</label>
+   <textarea id="wtxt" maxlength="300" placeholder="예) 나는 ~라고 생각해요. 왜냐하면 ~이기 때문이에요."></textarea>
+   <div class="wfoot"><span id="wcnt">0 / 300자</span><button class="btn" id="wsend" disabled>제출하기</button></div>
+   <p class="msg" id="wmsg"></p></div></div>`;
+  const ok=()=>{const n=$('wtxt').value.trim().length;$('wcnt').textContent=$('wtxt').value.length+' / 300자';$('wsend').disabled=!(side&&n>=10)};
+  document.querySelectorAll('.wpick .tb').forEach(b=>b.onclick=()=>{side=b.dataset.s;document.querySelectorAll('.wpick .tb').forEach(x=>x.classList.toggle('picked',x===b));ok()});
+  $('wtxt').oninput=ok;
+  $('wsend').onclick=()=>{const text=$('wtxt').value.trim();if(!side||text.length<10)return;
+    $('wsend').disabled=true;rec({stage:'완료',opinion:{side,text}});
+    popup('삼국통일 박사 완성!',`생각을 제출했어요! 이제 모둠 친구들과 서로의 생각을 나눠 봐요.`,
+      [['처음부터 다시','btn',()=>{newGame();show('game')}]])};
+  scrollTo({top:0,behavior:'smooth'});
+}
 function drawThink(){
   $('tleft').textContent=TH.length-tk;
   $('tcard').innerHTML=tk<TH.length?`<span>${TH[tq[tk]][0]}</span>`:'<span>모든 카드를 저울에 올렸어요!</span>';
@@ -341,9 +377,7 @@ function sortCard(b){
   const i=tq[tk],c=TH[i];
   if(c[1]===b){tlock=true;const card=$('tcard');card.classList.add(b?'flyL':'flyR');$('tmsg').innerHTML=`<b class="${b?'lt':'dk'}">맞아요!</b> ${c[2]}`;
     setTimeout(()=>{card.classList.remove('flyL','flyR');bins[b].push(i);tk++;tlock=false;drawThink();tilt();
-      if(tk===TH.length){rec({stage:'완료'});const n1=bins[1].length,n0=bins[0].length;
-        setTimeout(()=>popup('삼국통일 박사 완성!',`저울은 빛 ${n1} : 그림자 ${n0}! 그런데 카드 수만으로 정할 수 있을까요? 모둠 친구들과 이야기해 봐요. "나는 신라의 삼국통일이 빛이 더 크다고 생각할까, 그림자가 더 크다고 생각할까? 그 까닭은?"`,
-          [['처음부터 다시','btn',()=>{newGame();show('game')}],['3단계 다시','btn alt',newThink]]),1200)}},550)}
+      if(tk===TH.length){rec({stage:'생각 쓰기 중'});setTimeout(showWrite,1300)}},550)}
   else{tlock=true;$('tcard').classList.add('no');$('tmsg').textContent='다시 생각해 봐요! 이 일은 '+(c[1]?'나라에 도움이 된 일 아닐까요?':'아쉬움이 남는 일 아닐까요?');
     setTimeout(()=>{$('tcard').classList.remove('no');tlock=false},600)}
 }
@@ -372,6 +406,8 @@ if(location.hash==='#teacher'){
      <div class="scroll"><table class="rk"><thead><tr><th>번호</th><th>1단계 시간</th><th>1단계 확인</th><th>2단계 시간</th><th>2단계 뒤집기</th><th>지금</th></tr></thead><tbody>
      ${list.map(r=>`<tr><td class="num">${Number(r.num)}번</td><td>${r.s1?Number(r.s1.sec)+'초':'-'}</td><td>${r.s1?Number(r.s1.tries)+'번':'-'}</td><td>${r.s2?Number(r.s2.sec)+'초':'-'}</td><td>${r.s2?Number(r.s2.flips)+'번':'-'}</td><td class="${r.stage==='완료'?'tot':''}">${String(r.stage||'').replace(/[<>&]/g,'')}</td></tr>`).join('')||'<tr><td colspan="6">아직 들어온 학생이 없어요.</td></tr>'}
      </tbody></table></div>
+     <h3 class="oph">학생 생각</h3>
+     <div class="ops">${list.filter(r=>r.opinion&&r.opinion.text).map(r=>`<div class="op ${r.opinion.side==='빛'?'osun':'omoon'}"><b>${Number(r.num)}번 · ${r.opinion.side==='빛'?'빛이 더 커요':'그림자가 더 커요'}</b><p>${esc(r.opinion.text)}</p></div>`).join('')||'<p class="note">아직 제출한 생각이 없어요.</p>'}</div>
      <p class="note">학생이 단계를 마칠 때마다 바로 바뀌어요. 같은 학생이 다시 하면 마지막 기록으로 바뀌어요.</p>
      <div class="actions"><button class="btn danger" id="clr">기록 모두 지우기</button></div>`;
     $('clr').onclick=()=>{if(!armed){armed=true;$('clr').textContent='정말 지울까요? 한 번 더 누르세요';setTimeout(()=>{armed=false;$('clr')&&($('clr').textContent='기록 모두 지우기')},4000);return}
