@@ -106,12 +106,25 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tbin.shade h3{color:var(--jade)}
 .tbin ul{margin:0;padding-left:20px;font-size:15px;line-height:1.5}
 @media(max-width:600px){.tcard{font-size:18px}.tbin{min-height:160px;padding:12px}.tbin h3{font-size:19px}}
+.login{max-width:440px;margin:20px auto;text-align:center;background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:28px 22px}
+.login h2{font-size:32px;margin-bottom:8px}
+.login input{font:28px "Black Han Sans",sans-serif;width:150px;text-align:center;padding:10px;border-radius:12px;border:3px solid var(--gold);background:var(--bg);color:var(--ink);margin:14px 0}
+.me{background:var(--gold);color:#2b1a00;border-color:var(--gold)}
+.rk{width:100%;border-collapse:collapse;background:var(--card);border-radius:16px;overflow:hidden;font-size:17px}
+.rk th{background:var(--redbg);color:#fff;font-weight:400;font-family:"Black Han Sans",sans-serif;padding:10px 8px;white-space:nowrap}
+.rk td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+.rk td.num{font-family:"Black Han Sans",sans-serif;font-size:20px}
+.rk td.tot{color:var(--jade);font-weight:700}
+.note{font-size:14px;color:var(--soft);text-align:center;margin-top:12px}
+.danger{background:#b3261e}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes pop{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:rotate(-4deg)}}
 .stamp{animation:pop .4s ease-out}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:760px){.scene{grid-template-columns:1fr}.art{min-height:220px}.board,.pool{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 </head>
 <body>
 <header>
@@ -128,6 +141,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <section id="game" hidden></section>
   <section id="match" hidden></section>
   <section id="think" hidden></section>
+  <section id="rec" hidden></section>
 </main>
 <div class="win" id="win"><div class="winbox">
   <svg class="crown" viewBox="0 0 120 90"><path d="M10 80h100V44l-16 14-12-36-12 30-10-40-10 40-12-30-12 36L10 44z" fill="#d9a21b" stroke="#8a6200" stroke-width="3"/><circle cx="60" cy="14" r="6" fill="#2d7a69"/><circle cx="34" cy="24" r="5" fill="#2d7a69"/><circle cx="86" cy="24" r="5" fill="#2d7a69"/><rect x="10" y="70" width="100" height="10" fill="#b5850f"/></svg>
@@ -180,18 +194,31 @@ function drawStory(){
   $('next').onclick=()=>{if(cur<7){cur++;drawStory()}else show('game')};
   document.querySelectorAll('.dots button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;drawStory()});
 }
+// 기록 (파이어베이스)
+const DB_URL='https://silla-unification-default-rtdb.asia-southeast1.firebasedatabase.app';
+const TEACHER=location.hash==='#teacher';
+let db=null;
+try{if(window.firebase&&!DB_URL.startsWith('__'))db=firebase.initializeApp({databaseURL:DB_URL}).database()}catch(e){console.error(e)}
+let me=null;try{me=sessionStorage.getItem('silla-me')}catch(e){}
+function rec(o){if(!db||!me||TEACHER)return;o.num=+me;o.at=Date.now();db.ref('silla/'+me).update(o).catch(e=>console.error(e))}
+function login(){
+  $('game').innerHTML=`<div class="login"><h2>몇 번인가요?</h2><p>내 번호를 입력하고 도전을 시작하세요.<br>이름은 쓰지 않아요.</p>
+   <form id="lf"><input id="num" type="number" inputmode="numeric" min="1" max="99" placeholder="번호" required aria-label="번호"><br><button class="btn" type="submit">도전 시작!</button></form></div>`;
+  $('lf').onsubmit=e=>{e.preventDefault();const n=parseInt($('num').value,10);if(!(n>=1&&n<=99))return;
+    me=String(n);try{sessionStorage.setItem('silla-me',me)}catch(e){};$('game').innerHTML='';newGame()};
+}
 // 게임
 let peek=1,playing=false,pool=[],slots=[],tries=0,t0=0,timer=null,showYear=false,checked=false;
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
   return a.every((v,i)=>v===i)?shuffle(a):a}
-function newGame(){peek=1;playing=true;pool=shuffle([...EV.keys()]);slots=Array(8).fill(null);tries=0;checked=false;t0=0;clearInterval(timer);timer=null;drawGame();$('msg').textContent='사건 패를 누르면 연표판의 빈칸에 차례로 들어가요.'}
+function newGame(){if(!me&&!TEACHER){login();return}peek=1;playing=true;rec({stage:'1단계 중'});pool=shuffle([...EV.keys()]);slots=Array(8).fill(null);tries=0;checked=false;t0=0;clearInterval(timer);timer=null;drawGame();$('msg').textContent='사건 패를 누르면 연표판의 빈칸에 차례로 들어가요.'}
 function evHTML(i){const e=EV[i];return `<div class="ev"><h3>${e.t}</h3><small>${e.s}</small>${showYear?`<span class="yr">${e.y}</span>`:''}</div>`}
 function startTimer(){if(timer)return;t0=Date.now();timer=setInterval(()=>{$('tm').textContent=Math.floor((Date.now()-t0)/1000)},500)}
 function drawGame(){
   const g=$('game');
   if(!$('board')){
     g.innerHTML=`<div class="bar"><h2>사건의 순서를 맞춰라!</h2>
-     <div class="stat"><span class="pill">⏱ <b id="tm">0</b>초</span><span class="pill">확인 <b id="tr">0</b>번</span></div></div>
+     <div class="stat">${me&&!TEACHER?`<span class="pill me">${me}번</span>`:''}<span class="pill">⏱ <b id="tm">0</b>초</span><span class="pill">확인 <b id="tr">0</b>번</span></div></div>
      <p class="how">아래 사건 패를 일어난 순서대로 누르세요. 칸에 들어간 패를 다시 누르면 빠져요. 다 채우면 <b>확인하기</b>!</p>
      <div class="board" id="board"></div><div class="msg" id="msg"></div><div class="pool" id="pool"></div>
      <div class="actions"><button class="btn gold" id="chk">확인하기</button><button class="btn alt" id="toStory">이야기 다시 보기</button></div>`;
@@ -208,6 +235,7 @@ function check(){
   let ok=0;
   document.querySelectorAll('.slot').forEach((s,i)=>{const good=slots[i]===i;if(good)ok++;s.classList.add(good?'ok':'no');s.querySelector('.mark').textContent=good?'○':'✕'});
   if(ok===8){clearInterval(timer);timer=null;const sec=Math.floor((Date.now()-t0)/1000);
+    rec({stage:'2단계 중',s1:{sec,tries}});
     popup('1단계 성공!',`${sec}초 만에, 확인 ${tries}번으로 통일의 순서를 맞췄어요! 이제 인물·장소와 사건의 짝을 찾아볼까요?`,
       [['2단계 짝맞추기 도전!','btn',()=>show('match',true)],['1단계 다시','btn alt',newGame]]);}
   else $('msg').textContent=`${ok}개 정답! ✕ 표시된 칸을 눌러 빼고 다시 넣어 보세요.`;
@@ -247,6 +275,7 @@ function flip(i){
   const [a,b]=open.map(k=>mc[k]);
   if(a.p===b.p){done.add(a.p);open=[];drawMatch();$('mmsg').textContent=`딩동댕! ${PAIRS[a.p][0]} — ${PAIRS[a.p][1]}`;
     if(done.size===8){clearInterval(mtimer);mtimer=null;const sec=Math.floor((Date.now()-mt0)/1000);
+      rec({stage:'3단계 중',s2:{sec,flips}});
       popup('2단계 성공!',`${sec}초 동안 ${flips}번 뒤집어서 8쌍을 모두 찾았어요! 마지막 3단계에서는 삼국통일을 깊이 생각해 볼 거예요.`,
         [['3단계 빛과 그림자','btn',()=>show('think',true)],['짝맞추기 다시','btn alt',newMatch]])}}
   else{lock=true;$('mmsg').textContent='짝이 아니에요. 잘 기억해 두세요!';setTimeout(()=>{open=[];lock=false;drawMatch()},1000)}
@@ -283,16 +312,18 @@ function sortCard(b){
   if(tlock||tk>=TH.length)return;
   const i=tq[tk],c=TH[i];
   if(c[1]===b){tok++;bins[b].push(i);tk++;$('tmsg').textContent='맞아요! '+c[2];drawThink();
+    if(tk===TH.length)rec({stage:'완료'});
     if(tk===TH.length)setTimeout(()=>popup('삼국통일 박사 완성!',`세 단계를 모두 마쳤어요! 이제 모둠 친구들과 이야기해 봐요. "나는 신라의 삼국통일이 빛이 더 크다고 생각할까, 그림자가 더 크다고 생각할까? 그 까닭은?"`,
       [['처음부터 다시','btn',()=>{newGame();show('game')}],['3단계 다시','btn alt',newThink]]),600)}
   else{tlock=true;$('tcard').classList.add('no');$('tmsg').textContent='다시 생각해 봐요! 이 일은 '+(c[1]?'잘한 점일까요?':'아쉬운 점일까요?');
     setTimeout(()=>{$('tcard').classList.remove('no');tlock=false},600)}
 }
 function show(v,fresh){
+  if(v==='rec'&&window.drawRec)setTimeout(drawRec);
   if(v==='story'&&playing&&location.hash!=='#teacher'&&$('story').hidden){if(!peek)return;peek--;peekUI()}
-  for(const s of ['story','game','match','think'])$(s).hidden=v!==s;
+  for(const s of ['story','game','match','think','rec'])$(s).hidden=v!==s;
   $('tStory').setAttribute('aria-selected',v==='story');
-  if($('tMatch')){$('tGame').setAttribute('aria-selected',v==='game');$('tMatch').setAttribute('aria-selected',v==='match');$('tThink').setAttribute('aria-selected',v==='think')}
+  if($('tMatch')){$('tGame').setAttribute('aria-selected',v==='game');$('tMatch').setAttribute('aria-selected',v==='match');$('tThink').setAttribute('aria-selected',v==='think');$('tRec').setAttribute('aria-selected',v==='rec')}
   else $('tGame').setAttribute('aria-selected',v!=='story');
   if(v==='game'&&!$('board'))newGame();
   if(v==='match'&&(fresh||!$('mgrid')))newMatch();
@@ -302,7 +333,22 @@ function show(v,fresh){
 $('tStory').onclick=()=>show('story');$('tGame').onclick=()=>show('game');
 if(location.hash==='#teacher'){
   const tb=document.querySelector('.tabs');
-  tb.insertAdjacentHTML('beforeend','<button role="tab" id="tMatch" aria-selected="false">2단계</button><button role="tab" id="tThink" aria-selected="false">3단계</button>');
+  tb.insertAdjacentHTML('beforeend','<button role="tab" id="tMatch" aria-selected="false">2단계</button><button role="tab" id="tThink" aria-selected="false">3단계</button><button role="tab" id="tRec" aria-selected="false">학생 기록</button>');
+  $('tRec').onclick=()=>show('rec');
+  let rows={},armed=false;
+  const drawRec=()=>{const list=Object.values(rows||{}).filter(r=>r&&r.num).sort((a,b)=>a.num-b.num);
+    const done=list.filter(r=>r.stage==='완료').length;
+    $('rec').innerHTML=`<div class="bar"><h2>학생 기록</h2><div class="stat"><span class="pill">참여 <b>${list.length}</b>명</span><span class="pill">완료 <b>${done}</b>명</span></div></div>
+     ${db?'':'<p class="msg">기록 저장소에 연결되지 않았어요. GitHub 주소에서 열어 주세요.</p>'}
+     <div class="scroll"><table class="rk"><thead><tr><th>번호</th><th>1단계 시간</th><th>1단계 확인</th><th>2단계 시간</th><th>2단계 뒤집기</th><th>지금</th></tr></thead><tbody>
+     ${list.map(r=>`<tr><td class="num">${Number(r.num)}번</td><td>${r.s1?Number(r.s1.sec)+'초':'-'}</td><td>${r.s1?Number(r.s1.tries)+'번':'-'}</td><td>${r.s2?Number(r.s2.sec)+'초':'-'}</td><td>${r.s2?Number(r.s2.flips)+'번':'-'}</td><td class="${r.stage==='완료'?'tot':''}">${String(r.stage||'').replace(/[<>&]/g,'')}</td></tr>`).join('')||'<tr><td colspan="6">아직 들어온 학생이 없어요.</td></tr>'}
+     </tbody></table></div>
+     <p class="note">학생이 단계를 마칠 때마다 바로 바뀌어요. 같은 학생이 다시 하면 마지막 기록으로 바뀌어요.</p>
+     <div class="actions"><button class="btn danger" id="clr">기록 모두 지우기</button></div>`;
+    $('clr').onclick=()=>{if(!armed){armed=true;$('clr').textContent='정말 지울까요? 한 번 더 누르세요';setTimeout(()=>{armed=false;$('clr')&&($('clr').textContent='기록 모두 지우기')},4000);return}
+      armed=false;db&&db.ref('silla').remove()}};
+  if(db)db.ref('silla').on('value',sn=>{rows=sn.val()||{};if(!$('rec').hidden)drawRec()},e=>console.error(e));
+  window.drawRec=drawRec;show('rec');
   $('tGame').textContent='1단계';$('tStory').textContent='이야기';
   $('tMatch').onclick=()=>show('match',true);$('tThink').onclick=()=>show('think',true);
   document.querySelector('header p').textContent='교사용 화면 · 1~3단계를 바로 골라 미리 볼 수 있어요';
