@@ -251,7 +251,7 @@ function flip(i){
         [['3단계 빛과 그림자','btn',()=>show('think',true)],['짝맞추기 다시','btn alt',newMatch]])}}
   else{lock=true;$('mmsg').textContent='짝이 아니에요. 잘 기억해 두세요!';setTimeout(()=>{open=[];lock=false;drawMatch()},1000)}
 }
-function peekUI(){const b=$('toStory');if(b){b.disabled=!peek;b.textContent=peek?'이야기 다시 보기 (1번)':'이야기 다시 보기 끝'}
+function peekUI(){if(location.hash==='#teacher')return;const b=$('toStory');if(b){b.disabled=!peek;b.textContent=peek?'이야기 다시 보기 (1번)':'이야기 다시 보기 끝'}
   $('tStory').disabled=playing&&!peek;$('tStory').style.opacity=playing&&!peek?.45:''}
 // 3단계 빛과 그림자
 const TH=[
@@ -289,15 +289,24 @@ function sortCard(b){
     setTimeout(()=>{$('tcard').classList.remove('no');tlock=false},600)}
 }
 function show(v,fresh){
-  if(v==='story'&&playing&&$('story').hidden){if(!peek)return;peek--;peekUI()}
+  if(v==='story'&&playing&&location.hash!=='#teacher'&&$('story').hidden){if(!peek)return;peek--;peekUI()}
   for(const s of ['story','game','match','think'])$(s).hidden=v!==s;
-  $('tStory').setAttribute('aria-selected',v==='story');$('tGame').setAttribute('aria-selected',v!=='story');
+  $('tStory').setAttribute('aria-selected',v==='story');
+  if($('tMatch')){$('tGame').setAttribute('aria-selected',v==='game');$('tMatch').setAttribute('aria-selected',v==='match');$('tThink').setAttribute('aria-selected',v==='think')}
+  else $('tGame').setAttribute('aria-selected',v!=='story');
   if(v==='game'&&!$('board'))newGame();
   if(v==='match'&&(fresh||!$('mgrid')))newMatch();
   if(v==='think'&&(fresh||!$('tcard')))newThink();
   scrollTo({top:0,behavior:'smooth'});
 }
 $('tStory').onclick=()=>show('story');$('tGame').onclick=()=>show('game');
+if(location.hash==='#teacher'){
+  const tb=document.querySelector('.tabs');
+  tb.insertAdjacentHTML('beforeend','<button role="tab" id="tMatch" aria-selected="false">2단계</button><button role="tab" id="tThink" aria-selected="false">3단계</button>');
+  $('tGame').textContent='1단계';$('tStory').textContent='이야기';
+  $('tMatch').onclick=()=>show('match',true);$('tThink').onclick=()=>show('think',true);
+  document.querySelector('header p').textContent='교사용 화면 · 1~3단계를 바로 골라 미리 볼 수 있어요';
+}
 drawStory();
 }
 </script>
