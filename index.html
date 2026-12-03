@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>신라 삼국통일 이야기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 옛이야기를 들려주는 할아버지 말투, 초등 5학년 눈높이, 밝고 힘찬 게임
+IDEA: 단청 기둥과 금관 장식이 있는 역사 두루마리 — 이야기를 읽고 연표판에 사건 패를 끼우기
+PICTURE: 장마다 큰 연도 도장과 장면 그림(강·성·손잡기·깃발), 게임에선 8칸 연표판 자체
+COLOUR and TYPE: 단청 빨강 주색, 금관 금색 강조, 옥색 보조 / Black Han Sans 제목 + Gowun Batang 이야기
+LAYOUT: 상단 탭(이야기·순서 맞추기), 이야기는 그림 위·글 아래, 게임은 연표판 위·사건 패 아래
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1a1012);--ink:light-dark(#22191a,#f4ece4);--soft:light-dark(#6b5a55,#c9b8ae);
+--red:light-dark(#9e1f1f,#d2463f);--redbg:light-dark(#9e1f1f,#5a1415);--gold:#d9a21b;--jade:light-dark(#2d7a69,#4fb39b);
+--card:light-dark(#fff,#2a1b1d);--line:light-dark(#ead9cf,#46302f);--panel:light-dark(#fbf3ec,#22161a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Black Han Sans",sans-serif;font-weight:400;margin:0;line-height:1.1}
+header{background:var(--redbg);color:#fff;padding:18px max(5vw,16px) 0}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;max-width:1100px;margin:0 auto}
+header h1{font-size:clamp(28px,5vw,44px);text-wrap:balance}
+header h1 span{color:var(--gold)}
+header p{margin:4px 0 0;opacity:.85;font-size:15px}
+.tabs{display:flex;gap:6px;max-width:1100px;margin:16px auto 0}
+.tabs button{flex:1;max-width:240px;font:20px "Black Han Sans",sans-serif;border:0;border-radius:14px 14px 0 0;padding:12px 10px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;min-height:48px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--red)}
+main{max-width:1100px;margin:0 auto;padding:24px max(4vw,14px) 48px}
+button{font-family:inherit}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{border:0;border-radius:12px;padding:12px 20px;font:18px "Black Han Sans",sans-serif;cursor:pointer;min-height:48px;background:var(--red);color:#fff}
+.btn.alt{background:var(--panel);color:var(--ink);border:2px solid var(--line)}
+.btn.gold{background:var(--gold);color:#2b1a00}
+.btn:disabled{opacity:.35;cursor:default}
+/* 이야기 */
+.scene{position:relative;border-radius:22px;overflow:hidden;background:var(--panel);border:2px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.art{position:relative;min-height:300px;background:var(--c,#9e1f1f)}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.stamp{position:absolute;left:18px;top:18px;background:#fff;color:#9e1f1f;border:4px solid #9e1f1f;border-radius:12px;padding:4px 12px;font:30px "Black Han Sans",sans-serif;transform:rotate(-4deg);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.txt{padding:clamp(20px,3vw,36px)}
+.chap{color:var(--red);font:16px "Black Han Sans",sans-serif;letter-spacing:.02em}
+.txt h2{font-size:clamp(28px,3.6vw,40px);margin:6px 0 14px;text-wrap:balance}
+.txt p{font-family:"Gowun Batang",serif;font-size:18px;margin:0 0 12px;max-width:62ch}
+.txt b{color:var(--red)}
+.key{display:inline-block;background:var(--gold);color:#2b1a00;border-radius:8px;padding:2px 10px;font-size:15px;font-weight:700;margin-top:6px}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--soft);font-weight:700;cursor:pointer}
+.dots button.on{background:var(--red);border-color:var(--red);color:#fff}
+.go{margin-top:22px;text-align:center}
+/* 게임 */
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between;margin-bottom:16px}
+.bar h2{font-size:clamp(24px,3vw,32px)}
+.stat{display:flex;gap:10px;flex-wrap:wrap}
+.pill{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;white-space:nowrap}
+.pill b{color:var(--red);font-size:20px}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:14px;border-radius:20px;background:var(--panel);border:2px solid var(--line);position:relative}
+.slot{position:relative;min-height:118px;border:3px dashed var(--line);border-radius:14px;display:flex;align-items:center;justify-content:center;padding:26px 8px 10px;text-align:center;background:var(--bg)}
+.slot .n{position:absolute;top:6px;left:8px;width:26px;height:26px;border-radius:50%;background:var(--red);color:#fff;font:15px/26px "Black Han Sans",sans-serif}
+.slot .hint{color:var(--soft);font-size:14px}
+.slot.full{border-style:solid;border-color:var(--gold);cursor:pointer}
+.slot.ok{border-color:var(--jade);background:color-mix(in srgb,var(--jade) 14%,var(--bg))}
+.slot.no{border-color:#d33;animation:shake .4s}
+.slot .mark{position:absolute;top:4px;right:8px;font:22px "Black Han Sans",sans-serif}
+.slot.ok .mark{color:var(--jade)}.slot.no .mark{color:#d33}
+.ev h3{font-size:19px;margin-bottom:4px}
+.ev small{display:block;font-size:14px;line-height:1.4;color:var(--soft)}
+.ev .yr{display:inline-block;margin-top:6px;font:15px "Black Han Sans",sans-serif;color:var(--red)}
+.pool{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.cardb{border:2px solid var(--line);border-bottom-width:5px;border-radius:14px;background:var(--card);color:var(--ink);padding:12px 10px;text-align:center;cursor:pointer;min-height:96px;transition:transform .15s}
+.cardb:hover{transform:translateY(-3px);border-color:var(--gold)}
+.cardb.used{visibility:hidden}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+.msg{text-align:center;font-size:19px;font-weight:700;min-height:30px;margin-top:14px}
+.win{position:fixed;inset:0;background:rgba(20,8,8,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.win.show{display:flex}
+.winbox{background:var(--bg);border-radius:24px;padding:30px 26px;max-width:460px;text-align:center;border:5px solid var(--gold)}
+.winbox h2{font-size:42px;color:var(--red)}
+.winbox p{font-size:18px}
+.crown{width:120px;height:90px;margin:0 auto 6px;display:block}
+.how{font-size:15px;color:var(--soft);margin:0 0 14px}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:14px;border-radius:20px;background:var(--panel);border:2px solid var(--line)}
+.mcard{aspect-ratio:4/3;border-radius:14px;border:3px solid #7a1616;background:repeating-linear-gradient(45deg,#9e1f1f 0 12px,#8a1a1a 12px 24px);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:8px;font-size:17px;line-height:1.3;text-align:center;transition:transform .2s}
+.mcard .q{font:40px "Black Han Sans",sans-serif;color:var(--gold)}
+.mcard:hover:not(.up){transform:translateY(-3px)}
+.mcard.up{background:var(--card);color:var(--ink);cursor:default}
+.mcard.up.who{border-color:var(--red);font:24px "Black Han Sans",sans-serif;color:var(--red)}
+.mcard.up.ev2{border-color:var(--gold);font-weight:700}
+.mcard.got{background:color-mix(in srgb,var(--jade) 16%,var(--bg));border-color:var(--jade)}
+@media(max-width:600px){.mgrid{gap:7px;padding:8px}.mcard{aspect-ratio:3/4;font-size:13px;padding:4px}.mcard.up.who{font-size:17px}}
+#think .how{text-align:center}
+.tcard{max-width:640px;margin:8px auto 18px;min-height:110px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px 24px;border-radius:18px;background:var(--card);border:3px solid var(--red);font:22px/1.45 "Gowun Batang",serif;font-weight:700;box-shadow:0 6px 0 var(--line)}
+.tcard.no{animation:shake .4s;border-color:#d33}
+.tbins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tbin{display:flex;flex-direction:column;justify-content:flex-start;border-radius:20px;padding:16px;min-height:220px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;border:3px solid;transition:transform .15s}
+.tbin:hover{transform:translateY(-3px)}
+.tbin h3{font-size:24px;text-align:center;margin-bottom:8px}
+.tbin.sun{background:color-mix(in srgb,var(--gold) 20%,var(--bg));border-color:var(--gold)}
+.tbin.sun h3{color:#a8741a}
+.tbin.shade{background:color-mix(in srgb,var(--jade) 16%,var(--bg));border-color:var(--jade)}
+.tbin.shade h3{color:var(--jade)}
+.tbin ul{margin:0;padding-left:20px;font-size:15px;line-height:1.5}
+@media(max-width:600px){.tcard{font-size:18px}.tbin{min-height:160px;padding:12px}.tbin h3{font-size:19px}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pop{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:rotate(-4deg)}}
+.stamp{animation:pop .4s ease-out}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:760px){.scene{grid-template-columns:1fr}.art{min-height:220px}.board,.pool{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div><h1>신라의 <span>삼국통일</span> 이야기</h1><p>이야기를 읽고, 사건의 순서를 맞춰 통일을 완성하세요</p></div>
+  </div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tStory" aria-selected="true">이야기 읽기</button>
+    <button role="tab" id="tGame" aria-selected="false">순서 맞추기</button>
+  </div>
+</header>
+<main>
+  <section id="story"></section>
+  <section id="game" hidden></section>
+  <section id="match" hidden></section>
+  <section id="think" hidden></section>
+</main>
+<div class="win" id="win"><div class="winbox">
+  <svg class="crown" viewBox="0 0 120 90"><path d="M10 80h100V44l-16 14-12-36-12 30-10-40-10 40-12-30-12 36L10 44z" fill="#d9a21b" stroke="#8a6200" stroke-width="3"/><circle cx="60" cy="14" r="6" fill="#2d7a69"/><circle cx="34" cy="24" r="5" fill="#2d7a69"/><circle cx="86" cy="24" r="5" fill="#2d7a69"/><rect x="10" y="70" width="100" height="10" fill="#b5850f"/></svg>
+  <h2 id="winH">1단계 성공!</h2>
+  <p id="winTxt"></p>
+  <div class="actions" id="winBtns"></div>
+</div></div>
+<script>
+{
+const EV=[
+ {y:'553년',t:'신라, 한강을 차지하다',s:'진흥왕이 한강 유역을 차지',c:'#2d6fa3',pic:'river',
+  p:['옛날 한반도에는 <b>고구려·백제·신라</b> 세 나라가 있었어요. 세 나라 모두 탐내던 땅이 있었으니, 바로 넓은 들판과 바다로 나가는 길이 있는 <b>한강</b>이었지요.','신라의 <b>진흥왕</b>은 백제와 힘을 합쳐 고구려를 몰아냈어요. 그런데 진흥왕은 백제가 차지한 한강 땅까지 빼앗아 버렸답니다! 화가 난 백제와 신라는 이때부터 원수가 되었어요.'],k:'한강 유역 차지 → 신라가 중국과 직접 오갈 길을 얻음'},
+ {y:'642년',t:'김춘추, 고구려에 도움을 청하다',s:'대야성을 잃고 고구려에 갔다가 갇힘',c:'#7a3b2e',pic:'castle',
+  p:['백제의 <b>의자왕</b>이 신라를 크게 공격해 <b>대야성</b>을 빼앗았어요. 이 싸움에서 신라 귀족 <b>김춘추</b>의 딸과 사위가 목숨을 잃었지요.','슬픔에 잠긴 김춘추는 복수를 다짐하며 고구려의 <b>연개소문</b>을 찾아가 도움을 청했어요. 하지만 고구려는 "예전에 빼앗아 간 땅부터 돌려 달라"며 김춘추를 가두어 버렸답니다. 김춘추는 꾀를 내어 겨우 빠져나왔어요.'],k:'고구려와의 동맹 실패'},
+ {y:'648년',t:'나당 동맹을 맺다',s:'김춘추가 당 태종과 손잡음',c:'#a8741a',pic:'hands',
+  p:['고구려에서 실패한 김춘추는 바다 건너 <b>당나라</b>로 향했어요. 당나라도 여러 번 고구려를 공격했다가 실패해서 함께 싸울 친구가 필요했지요.','김춘추와 <b>당 태종</b>은 약속했어요. "함께 백제와 고구려를 무너뜨리자!" 이것이 바로 신라와 당의 동맹, <b>나당 동맹</b>이에요. 당은 대동강 남쪽 땅은 신라에 주겠다고 했답니다.'],k:'나(신라) + 당(당나라) = 나당 동맹'},
+ {y:'660년',t:'황산벌 전투와 백제 멸망',s:'김유신이 계백을 물리치고 사비성 함락',c:'#5b6b2e',pic:'flags',
+  p:['김춘추는 왕(<b>태종 무열왕</b>)이 되었고, 신라 장군 <b>김유신</b>이 5만 군사를 이끌고 백제로 갔어요. 백제의 <b>계백</b> 장군은 겨우 5천 명의 결사대로 <b>황산벌</b>에서 맞섰지요.','계백의 군대는 네 번이나 신라군을 물리쳤어요. 그러자 어린 화랑 <b>관창</b>이 홀로 적진에 뛰어들었다가 목숨을 잃었고, 이를 본 신라군은 힘을 내어 마침내 이겼어요. 곧 당나라군과 함께 수도 <b>사비성</b>을 무너뜨려 백제는 멸망했답니다.'],k:'계백의 5천 결사대 vs 김유신 · 관창'},
+ {y:'668년',t:'고구려 멸망',s:'평양성이 무너짐',c:'#3d4a7a',pic:'castle2',
+  p:['강하던 고구려도 큰 위기를 맞았어요. 고구려를 이끌던 <b>연개소문</b>이 죽자, 그의 아들들이 서로 권력을 차지하려고 다투었거든요.','나라가 둘로 갈라진 틈을 타 신라와 당나라 군대가 <b>평양성</b>을 에워쌌어요. 결국 평양성이 무너지고, 700년 넘게 이어 온 고구려는 멸망하고 말았답니다.'],k:'연개소문의 아들들이 다툼 → 평양성 함락'},
+ {y:'670년',t:'당의 배신, 나당 전쟁 시작',s:'당이 한반도 전체를 차지하려 함',c:'#4a2c55',pic:'split',
+  p:['그런데 이게 웬일일까요? 당나라는 약속을 어기고 백제 땅에 <b>웅진도독부</b>, 고구려 땅에 <b>안동도호부</b>를 두었어요. 심지어 신라까지 당의 땅처럼 다루려 했지요.','"이대로는 안 된다!" 신라의 <b>문무왕</b>은 고구려와 백제의 남은 사람들과 힘을 모아 당나라와 맞서 싸우기로 했어요. 이것이 <b>나당 전쟁</b>이에요.'],k:'동맹이었던 당과 싸우게 됨'},
+ {y:'675년',t:'매소성 전투 승리',s:'육지에서 당의 대군을 물리침',c:'#7a4a1a',pic:'horse',
+  p:['당나라는 20만 명이나 되는 엄청난 군대를 보냈어요. 신라군은 <b>매소성</b>(지금의 경기도 연천·양주 근처)에서 이들과 맞섰지요.','신라군은 용감하게 싸워 당나라 대군을 크게 물리쳤어요. 이 싸움으로 당나라는 육지에서 힘을 잃게 되었답니다.'],k:'육지 싸움의 큰 승리'},
+ {y:'676년',t:'기벌포 전투, 삼국통일 완성',s:'바다에서 당을 몰아냄',c:'#1f5f6b',pic:'ship',
+  p:['마지막 싸움은 바다에서 벌어졌어요. 금강 하구 <b>기벌포</b>로 쳐들어온 당나라 수군을 신라 수군이 물리쳤지요.','마침내 당나라는 한반도에서 물러났고, 신라는 <b>대동강에서 원산만</b>에 이르는 남쪽 땅을 다스리게 되었어요. 이렇게 신라의 <b>삼국통일</b>이 완성되었답니다! 비록 고구려의 북쪽 땅은 잃었지만, 세 나라 사람들이 처음으로 한 나라가 되었어요.'],k:'당을 몰아내고 삼국통일 완성!'}
+];
+const PIC={
+river:'<path d="M0 230C80 200 120 250 200 220S330 170 400 200V300H0z" fill="#7fc0e8"/><path d="M0 250C90 225 140 270 220 240S340 205 400 230" stroke="#fff" stroke-width="5" fill="none" opacity=".6"/><path d="M40 210l40-60 40 60zM260 190l50-80 50 80z" fill="#1f4f74"/><rect x="170" y="140" width="10" height="70" fill="#5a3a1a"/><path d="M180 140h60l-12 18 12 18h-60z" fill="#d9a21b"/>',
+castle:'<rect x="90" y="150" width="220" height="110" fill="#3b1f18"/><path d="M90 150v-20h25v20h25v-20h25v20h25v-20h25v20h25v-20h25v20h25v-20h25v20" fill="#3b1f18"/><path d="M180 260v-50a20 20 0 0 1 40 0v50z" fill="#1a0d0a"/><path d="M120 120c10-30 30-10 25-45 25 20 30 40 20 60M260 110c15-25 30-5 28-40 22 25 22 45 10 60" fill="#ff8a2a"/><path d="M130 125c5-15 15-5 13-22 12 12 12 22 6 30" fill="#ffd34a"/>',
+hands:'<circle cx="200" cy="140" r="80" fill="#f3d27a" opacity=".5"/><path d="M60 200l90-30 50 20-30 30z" fill="#e8b98a"/><path d="M340 200l-90-30-50 20 30 30z" fill="#d9a07a"/><rect x="20" y="190" width="70" height="40" rx="8" fill="#9e1f1f"/><rect x="310" y="190" width="70" height="40" rx="8" fill="#2d4f8a"/><text x="200" y="110" text-anchor="middle" font-family="Black Han Sans" font-size="44" fill="#fff">羅 + 唐</text>',
+flags:'<path d="M0 260h400v40H0z" fill="#3b4a1c"/><g fill="#9e1f1f"><rect x="60" y="80" width="6" height="180" fill="#3b2a1a"/><path d="M66 80h70l-15 25 15 25H66z"/><rect x="120" y="110" width="6" height="150" fill="#3b2a1a"/><path d="M126 110h55l-12 20 12 20h-55z"/></g><g fill="#d9a21b"><rect x="300" y="90" width="6" height="170" fill="#3b2a1a"/><path d="M300 90h-70l15 25-15 25h70z"/></g><path d="M170 250l60-80M230 250l-60-80" stroke="#ddd" stroke-width="7" stroke-linecap="round"/>',
+castle2:'<path d="M0 240h400v60H0z" fill="#26304f"/><path d="M60 240V150l40-30 40 30v90zM150 240V120l50-40 50 40v120zM260 240V150l40-30 40 30v90z" fill="#5a6aa0"/><path d="M150 120l50-40 50 40z" fill="#9e1f1f"/><path d="M60 150l40-30 40 30zM260 150l40-30 40 30z" fill="#9e1f1f"/><path d="M80 260l240-40" stroke="#ffcf5a" stroke-width="8" stroke-dasharray="14 10"/>',
+split:'<circle cx="200" cy="150" r="90" fill="#fff" opacity=".12"/><path d="M90 200l90-30 30 15-40 30z" fill="#e8b98a"/><path d="M310 200l-90-30-30 15 40 30z" fill="#d9a07a"/><path d="M200 70l-15 50 20 30-15 50 15 40" stroke="#ffd34a" stroke-width="8" fill="none" stroke-linejoin="round"/><text x="200" y="285" text-anchor="middle" font-family="Black Han Sans" font-size="30" fill="#ffd34a">약속을 어기다니!</text>',
+horse:'<path d="M0 240h400v60H0z" fill="#4a2e10"/><g fill="#9e1f1f"><path d="M70 230l20-70h20l20 70zM150 230l20-80h20l20 80zM230 230l20-70h20l20 70z"/></g><circle cx="100" cy="148" r="14" fill="#e8b98a"/><circle cx="180" cy="138" r="14" fill="#e8b98a"/><circle cx="260" cy="148" r="14" fill="#e8b98a"/><path d="M110 140l40-60M190 130l40-70M270 140l40-60" stroke="#ccc" stroke-width="5"/><text x="340" y="120" text-anchor="middle" font-family="Black Han Sans" font-size="56" fill="#ffd34a">勝</text>',
+ship:'<path d="M0 220C60 205 100 235 160 220S260 200 320 220 380 230 400 222V300H0z" fill="#2a8aa0"/><path d="M60 210h120l-20 30H80z" fill="#6b3a12"/><rect x="116" y="120" width="6" height="90" fill="#3b2a1a"/><path d="M122 125l50 40-50 30z" fill="#fff"/><path d="M220 200h120l-20 30h-80z" fill="#3b3b3b" opacity=".6"/><path d="M280 200l-10-40" stroke="#333" stroke-width="5" opacity=".6"/><text x="300" y="120" text-anchor="middle" font-family="Black Han Sans" font-size="40" fill="#ffd34a">통일!</text>'
+};
+const $=id=>document.getElementById(id);
+let cur=0;
+function drawStory(){
+  const e=EV[cur];
+  $('story').innerHTML=`<article class="scene">
+   <div class="art" style="--c:${e.c}"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">${PIC[e.pic]}</svg><div class="stamp">${e.y}</div></div>
+   <div class="txt"><div class="chap">제${cur+1}장 / 8장</div><h2>${e.t}</h2>${e.p.map(x=>`<p>${x}</p>`).join('')}<span class="key">핵심 · ${e.k}</span></div>
+  </article>
+  <div class="nav"><button class="btn alt" id="prev" ${cur?'':'disabled'}>◀ 이전 장</button>
+   <div class="dots">${EV.map((_,i)=>`<button data-i="${i}" class="${i===cur?'on':''}" aria-label="${i+1}장">${i+1}</button>`).join('')}</div>
+   <button class="btn" id="next">${cur<7?'다음 장 ▶':'순서 맞추기 도전!'}</button></div>`;
+  $('prev').onclick=()=>{cur--;drawStory()};
+  $('next').onclick=()=>{if(cur<7){cur++;drawStory()}else show('game')};
+  document.querySelectorAll('.dots button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;drawStory()});
+}
+// 게임
+let peek=1,playing=false,pool=[],slots=[],tries=0,t0=0,timer=null,showYear=false,checked=false;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+  return a.every((v,i)=>v===i)?shuffle(a):a}
+function newGame(){peek=1;playing=true;pool=shuffle([...EV.keys()]);slots=Array(8).fill(null);tries=0;checked=false;t0=0;clearInterval(timer);timer=null;drawGame();$('msg').textContent='사건 패를 누르면 연표판의 빈칸에 차례로 들어가요.'}
+function evHTML(i){const e=EV[i];return `<div class="ev"><h3>${e.t}</h3><small>${e.s}</small>${showYear?`<span class="yr">${e.y}</span>`:''}</div>`}
+function startTimer(){if(timer)return;t0=Date.now();timer=setInterval(()=>{$('tm').textContent=Math.floor((Date.now()-t0)/1000)},500)}
+function drawGame(){
+  const g=$('game');
+  if(!$('board')){
+    g.innerHTML=`<div class="bar"><h2>사건의 순서를 맞춰라!</h2>
+     <div class="stat"><span class="pill">⏱ <b id="tm">0</b>초</span><span class="pill">확인 <b id="tr">0</b>번</span></div></div>
+     <p class="how">아래 사건 패를 일어난 순서대로 누르세요. 칸에 들어간 패를 다시 누르면 빠져요. 다 채우면 <b>확인하기</b>!</p>
+     <div class="board" id="board"></div><div class="msg" id="msg"></div><div class="pool" id="pool"></div>
+     <div class="actions"><button class="btn gold" id="chk">확인하기</button><button class="btn alt" id="toStory">이야기 다시 보기</button></div>`;
+    $('chk').onclick=check;$('toStory').onclick=()=>show('story');  }
+  $('board').innerHTML=slots.map((v,i)=>`<div class="slot ${v!==null?'full':''}" data-s="${i}" role="button" tabindex="0"><span class="n">${i+1}</span>${v!==null?evHTML(v)+'<span class="mark"></span>':'<span class="hint">빈칸</span>'}</div>`).join('');
+  $('pool').innerHTML=pool.map(i=>`<button class="cardb ${slots.includes(i)?'used':''}" data-e="${i}">${evHTML(i)}</button>`).join('');
+  $('tr').textContent=tries;peekUI();
+  document.querySelectorAll('.cardb').forEach(b=>b.onclick=()=>{startTimer();const k=slots.indexOf(null);if(k<0)return;slots[k]=+b.dataset.e;checked=false;drawGame()});
+  document.querySelectorAll('.slot.full').forEach(s=>{const f=()=>{slots[+s.dataset.s]=null;checked=false;drawGame()};s.onclick=f;s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+}
+function check(){
+  if(slots.includes(null)){$('msg').textContent='아직 빈칸이 있어요! 8칸을 모두 채워 주세요.';return}
+  tries++;$('tr').textContent=tries;
+  let ok=0;
+  document.querySelectorAll('.slot').forEach((s,i)=>{const good=slots[i]===i;if(good)ok++;s.classList.add(good?'ok':'no');s.querySelector('.mark').textContent=good?'○':'✕'});
+  if(ok===8){clearInterval(timer);timer=null;const sec=Math.floor((Date.now()-t0)/1000);
+    popup('1단계 성공!',`${sec}초 만에, 확인 ${tries}번으로 통일의 순서를 맞췄어요! 이제 인물·장소와 사건의 짝을 찾아볼까요?`,
+      [['2단계 짝맞추기 도전!','btn',()=>show('match',true)],['1단계 다시','btn alt',newGame]]);}
+  else $('msg').textContent=`${ok}개 정답! ✕ 표시된 칸을 눌러 빼고 다시 넣어 보세요.`;
+}
+function popup(h,txt,btns){
+  $('winH').textContent=h;$('winTxt').textContent=txt;$('winBtns').innerHTML='';
+  btns.forEach(([l,c,f])=>{const b=document.createElement('button');b.className=c;b.textContent=l;b.onclick=()=>{$('win').classList.remove('show');f()};$('winBtns').appendChild(b)});
+  setTimeout(()=>$('win').classList.add('show'),500);
+}
+// 2단계 짝맞추기
+const PAIRS=[['진흥왕','한강 유역을 차지한 왕'],['연개소문','김춘추를 가둔 고구려 장군'],['김춘추','당 태종과 나당 동맹'],['계백','황산벌 전투, 5천 결사대'],['관창','홀로 적진에 뛰어든 어린 화랑'],['문무왕','당과 맞서 나당 전쟁을 이끈 왕'],['매소성','육지에서 당의 20만 대군 격파'],['기벌포','바다에서 당의 수군을 물리침']];
+let mc=[],open=[],done=new Set(),flips=0,lock=false,mt0=0,mtimer=null;
+function newMatch(){
+  mc=shuffle([...Array(16).keys()]).map(k=>({p:k>>1,s:k&1}));
+  open=[];done=new Set();flips=0;lock=false;clearInterval(mtimer);mtimer=null;
+  $('match').innerHTML=`<div class="bar"><h2>2단계 · 짝을 찾아라!</h2>
+   <div class="stat"><span class="pill">⏱ <b id="mtm">0</b>초</span><span class="pill">뒤집기 <b id="mfl">0</b>번</span><span class="pill">찾은 짝 <b id="mok">0</b>/8</span></div></div>
+   <p class="how">카드를 두 장씩 뒤집어 <b style="color:var(--red)">인물·장소</b> 카드와 알맞은 <b style="color:#a8741a">사건</b> 카드를 짝지어 보세요.</p>
+   <div class="mgrid" id="mgrid"></div>
+   <div class="msg" id="mmsg"></div>
+   <div class="actions"><button class="btn alt" id="mback">1단계로</button></div>`;
+  $('mback').onclick=()=>show('game');
+  drawMatch();
+}
+function drawMatch(){
+  $('mgrid').innerHTML=mc.map((c,i)=>{const up=open.includes(i)||done.has(c.p);
+    return `<button class="mcard ${up?'up':''} ${c.s?'ev2':'who'} ${done.has(c.p)?'got':''}" data-i="${i}" aria-label="${up?PAIRS[c.p][c.s]:'뒤집힌 카드'}">${up?`<span>${PAIRS[c.p][c.s]}</span>`:'<span class="q">?</span>'}</button>`}).join('');
+  document.querySelectorAll('.mcard').forEach(b=>b.onclick=()=>flip(+b.dataset.i));
+  $('mfl').textContent=flips;$('mok').textContent=done.size;
+}
+function flip(i){
+  const c=mc[i];
+  if(lock||open.includes(i)||done.has(c.p))return;
+  if(!mtimer){mt0=Date.now();mtimer=setInterval(()=>$('mtm').textContent=Math.floor((Date.now()-mt0)/1000),500)}
+  open.push(i);flips++;drawMatch();
+  if(open.length<2)return;
+  const [a,b]=open.map(k=>mc[k]);
+  if(a.p===b.p){done.add(a.p);open=[];drawMatch();$('mmsg').textContent=`딩동댕! ${PAIRS[a.p][0]} — ${PAIRS[a.p][1]}`;
+    if(done.size===8){clearInterval(mtimer);mtimer=null;const sec=Math.floor((Date.now()-mt0)/1000);
+      popup('2단계 성공!',`${sec}초 동안 ${flips}번 뒤집어서 8쌍을 모두 찾았어요! 마지막 3단계에서는 삼국통일을 깊이 생각해 볼 거예요.`,
+        [['3단계 빛과 그림자','btn',()=>show('think',true)],['짝맞추기 다시','btn alt',newMatch]])}}
+  else{lock=true;$('mmsg').textContent='짝이 아니에요. 잘 기억해 두세요!';setTimeout(()=>{open=[];lock=false;drawMatch()},1000)}
+}
+function peekUI(){const b=$('toStory');if(b){b.disabled=!peek;b.textContent=peek?'이야기 다시 보기 (1번)':'이야기 다시 보기 끝'}
+  $('tStory').disabled=playing&&!peek;$('tStory').style.opacity=playing&&!peek?.45:''}
+// 3단계 빛과 그림자
+const TH=[
+ ['당나라 군대를 한반도에서 몰아냈어요.',1,'나당 전쟁에서 이겨 우리 땅을 스스로 지켜 냈어요.'],
+ ['세 나라 사람들이 처음으로 한 나라에서 살게 되었어요.',1,'오랫동안 나뉘어 있던 사람들이 하나로 모였어요.'],
+ ['고구려·백제·신라의 문화가 합쳐져 새로운 문화가 꽃피었어요.',1,'세 나라의 좋은 점이 어우러져 통일 신라 문화가 발전했어요.'],
+ ['오랜 전쟁이 끝나고 백성들이 좀 더 평화롭게 살게 되었어요.',1,'수백 년 이어진 세 나라의 싸움이 끝났어요.'],
+ ['외국인 당나라의 힘을 빌려서 통일했어요.',0,'다른 나라 힘을 빌린 탓에 당이 한반도를 차지하려는 위험이 생겼어요.'],
+ ['고구려가 다스리던 북쪽의 넓은 땅을 잃었어요.',0,'만주 등 고구려의 넓은 땅은 통일 신라 땅이 되지 못했어요.'],
+ ['통일 신라의 땅은 대동강에서 원산만 남쪽까지였어요.',0,'세 나라를 합쳤지만 땅은 오히려 좁아졌어요.']
+];
+let tq=[],tk=0,tok=0,tlock=false,bins=[[],[]];
+function newThink(){
+  tq=shuffle([...TH.keys()]);tk=0;tok=0;tlock=false;bins=[[],[]];
+  $('think').innerHTML=`<div class="bar"><h2>3단계 · 통일의 빛과 그림자</h2><div class="stat"><span class="pill">남은 카드 <b id="tleft">${TH.length}</b>장</span></div></div>
+   <p class="how">삼국통일에는 <b style="color:#a8741a">잘한 점(빛)</b>도, <b style="color:var(--jade)">아쉬운 점(그림자)</b>도 있어요. 카드를 읽고 알맞은 바구니를 누르세요.</p>
+   <div class="tcard" id="tcard"></div>
+   <div class="tbins"><button class="tbin sun" data-b="1"><h3>빛 · 잘한 점</h3><ul id="b1"></ul></button><button class="tbin shade" data-b="0"><h3>그림자 · 아쉬운 점</h3><ul id="b0"></ul></button></div>
+   <div class="msg" id="tmsg"></div>`;
+  document.querySelectorAll('.tbin').forEach(b=>b.onclick=()=>sortCard(+b.dataset.b));
+  drawThink();
+}
+function drawThink(){
+  $('tleft').textContent=TH.length-tk;
+  $('tcard').innerHTML=tk<TH.length?`<span>${TH[tq[tk]][0]}</span>`:'<span>모든 카드를 나눴어요!</span>';
+  for(const b of [0,1])$('b'+b).innerHTML=bins[b].map(i=>`<li>${TH[i][0]}</li>`).join('');
+}
+function sortCard(b){
+  if(tlock||tk>=TH.length)return;
+  const i=tq[tk],c=TH[i];
+  if(c[1]===b){tok++;bins[b].push(i);tk++;$('tmsg').textContent='맞아요! '+c[2];drawThink();
+    if(tk===TH.length)setTimeout(()=>popup('삼국통일 박사 완성!',`세 단계를 모두 마쳤어요! 이제 모둠 친구들과 이야기해 봐요. "나는 신라의 삼국통일이 빛이 더 크다고 생각할까, 그림자가 더 크다고 생각할까? 그 까닭은?"`,
+      [['처음부터 다시','btn',()=>{newGame();show('game')}],['3단계 다시','btn alt',newThink]]),600)}
+  else{tlock=true;$('tcard').classList.add('no');$('tmsg').textContent='다시 생각해 봐요! 이 일은 '+(c[1]?'잘한 점일까요?':'아쉬운 점일까요?');
+    setTimeout(()=>{$('tcard').classList.remove('no');tlock=false},600)}
+}
+function show(v,fresh){
+  if(v==='story'&&playing&&$('story').hidden){if(!peek)return;peek--;peekUI()}
+  for(const s of ['story','game','match','think'])$(s).hidden=v!==s;
+  $('tStory').setAttribute('aria-selected',v==='story');$('tGame').setAttribute('aria-selected',v!=='story');
+  if(v==='game'&&!$('board'))newGame();
+  if(v==='match'&&(fresh||!$('mgrid')))newMatch();
+  if(v==='think'&&(fresh||!$('tcard')))newThink();
+  scrollTo({top:0,behavior:'smooth'});
+}
+$('tStory').onclick=()=>show('story');$('tGame').onclick=()=>show('game');
+drawStory();
+}
+</script>
+</body>
+</html>
