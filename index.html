@@ -145,6 +145,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .op p{margin:6px 0 0;font-size:17px;line-height:1.55;white-space:pre-wrap}
 .osun{background:color-mix(in srgb,#ffc928 22%,var(--bg));border-color:#ffc928}
 .omoon{background:color-mix(in srgb,#2b3a7a 14%,var(--bg));border-color:#2b3a7a}
+.tally{display:flex;align-items:center;gap:12px;font:22px "Black Han Sans",sans-serif;margin:4px 0 18px}
+.tbar{flex:1;height:22px;border-radius:999px;background:#2b3a7a;overflow:hidden}.tbar i{display:block;height:100%;background:#ffc928;transition:width .6s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes pop{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:rotate(-4deg)}}
 .stamp{animation:pop .4s ease-out}
@@ -362,9 +364,24 @@ function showWrite(){
   document.querySelectorAll('.wpick .tb').forEach(b=>b.onclick=()=>{side=b.dataset.s;document.querySelectorAll('.wpick .tb').forEach(x=>x.classList.toggle('picked',x===b));ok()});
   $('wtxt').oninput=ok;
   $('wsend').onclick=()=>{const text=$('wtxt').value.trim();if(!side||text.length<10)return;
-    $('wsend').disabled=true;rec({stage:'완료',opinion:{side,text}});
-    popup('삼국통일 박사 완성!',`생각을 제출했어요! 이제 모둠 친구들과 서로의 생각을 나눠 봐요.`,
-      [['처음부터 다시','btn',()=>{newGame();show('game')}]])};
+    $('wsend').disabled=true;rec({stage:'완료',opinion:{side,text}});showBoard({side,text})};
+  scrollTo({top:0,behavior:'smooth'});
+}
+let boardOff=null;
+function showBoard(mine){
+  $('think').innerHTML=`<div class="sky"><div class="write">
+   <h2>친구들의 생각</h2>
+   <p class="wq">제출 완료! 삼국통일 박사가 되었어요. 친구들은 어떻게 생각했는지 읽어 보세요.</p>
+   <div class="tally" id="tally"></div>
+   <div class="ops" id="board"></div>
+   <div class="actions"><button class="btn alt" id="again3">처음부터 다시</button></div></div></div>`;
+  $('again3').onclick=()=>{if(boardOff)boardOff();newGame();show('game')};
+  const draw=all=>{const list=Object.entries(all||{}).filter(([k,r])=>r&&r.opinion&&r.opinion.text).sort((a,b)=>(b[1].at||0)-(a[1].at||0));
+    if(!db||TEACHER?!list.length:!list.some(([k])=>k===me))list.unshift([me||'me',{opinion:mine}]);
+    const n1=list.filter(([,r])=>r.opinion.side==='빛').length,n0=list.length-n1,p=list.length?Math.round(n1/list.length*100):50;
+    $('tally').innerHTML=`<span class="lt">빛 ${n1}명</span><div class="tbar"><i style="width:${p}%"></i></div><span class="dk">그림자 ${n0}명</span>`;
+    $('board').innerHTML=list.map(([k,r])=>`<div class="op ${r.opinion.side==='빛'?'osun':'omoon'}"><b>${k===me?'내 생각 · ':''}${r.opinion.side==='빛'?'빛이 더 커요':'그림자가 더 커요'}</b><p>${esc(r.opinion.text)}</p></div>`).join('')};
+  if(db){const ref=db.ref('silla'),f=sn=>draw(sn.val());ref.on('value',f,e=>{console.error(e);draw({})});boardOff=()=>ref.off('value',f)}else draw({});
   scrollTo({top:0,behavior:'smooth'});
 }
 function drawThink(){
