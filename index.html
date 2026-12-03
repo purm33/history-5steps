@@ -149,6 +149,9 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tbar{flex:1;height:22px;border-radius:999px;background:#2b3a7a;overflow:hidden}.tbar i{display:block;height:100%;background:#ffc928;transition:width .6s}
 .del{border:2px solid #b3261e;background:var(--card);color:#b3261e;border-radius:10px;padding:6px 12px;font:15px "Gowun Dodum",sans-serif;font-weight:700;cursor:pointer;min-height:36px}
 .del.arm{background:#b3261e;color:#fff}
+.cf{position:fixed;width:12px;height:16px;z-index:20;pointer-events:none}
+.warnfx{position:fixed;inset:0;z-index:20;pointer-events:none;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 14px #e02424,inset 0 0 140px rgba(224,36,36,.55);background:rgba(224,36,36,.12)}
+.warnfx b{font:clamp(34px,6vw,64px) "Black Han Sans",sans-serif;font-weight:400;color:#fff;background:#e02424;padding:14px 28px;border-radius:20px;box-shadow:0 8px 0 #8a1010;transform:rotate(-3deg)}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes pop{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:rotate(-4deg)}}
 .stamp{animation:pop .4s ease-out}
@@ -233,12 +236,17 @@ let db=null;
 try{if(window.firebase&&!DB_URL.startsWith('__'))db=firebase.initializeApp({databaseURL:DB_URL}).database()}catch(e){console.error(e)}
 let me=null;try{me=sessionStorage.getItem('silla-me')}catch(e){}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function forget(){me=null;try{sessionStorage.removeItem('silla-me')}catch(e){};clearInterval(timer);timer=null;watch();show('game');login()}
+let seen=false,wref=null;
+function watch(){if(wref){wref.off();wref=null}seen=false;if(!db||!me||TEACHER)return;
+  wref=db.ref('silla/'+me);wref.on('value',sn=>{if(sn.exists())seen=true;else if(seen)forget()})}
+watch();
 function rec(o){if(!db||!me||TEACHER)return;o.num=+me;o.at=Date.now();db.ref('silla/'+me).update(o).catch(e=>console.error(e))}
 function login(){
   $('game').innerHTML=`<div class="login"><h2>몇 번인가요?</h2><p>내 번호를 입력하고 도전을 시작하세요.<br>이름은 쓰지 않아요.</p>
    <form id="lf"><input id="num" type="number" inputmode="numeric" min="1" max="99" placeholder="번호" required aria-label="번호"><br><button class="btn" type="submit">도전 시작!</button></form></div>`;
   $('lf').onsubmit=e=>{e.preventDefault();const n=parseInt($('num').value,10);if(!(n>=1&&n<=99))return;
-    me=String(n);try{sessionStorage.setItem('silla-me',me)}catch(e){};$('game').innerHTML='';newGame()};
+    me=String(n);try{sessionStorage.setItem('silla-me',me)}catch(e){};$('game').innerHTML='';watch();newGame()};
 }
 // 게임
 let peek=1,playing=false,pool=[],slots=[],tries=0,t0=0,timer=null,showYear=false,checked=false;
@@ -254,8 +262,9 @@ function drawGame(){
      <div class="stat">${me&&!TEACHER?`<span class="pill me">${me}번</span>`:''}<span class="pill">⏱ <b id="tm">0</b>초</span><span class="pill">확인 <b id="tr">0</b>번</span></div></div>
      <p class="how">아래 사건 패를 일어난 순서대로 누르세요. 칸에 들어간 패를 다시 누르면 빠져요. 다 채우면 <b>확인하기</b>!</p>
      <div class="board" id="board"></div><div class="msg" id="msg"></div><div class="pool" id="pool"></div>
-     <div class="actions"><button class="btn gold" id="chk">확인하기</button><button class="btn alt" id="toStory">이야기 다시 보기</button></div>`;
-    $('chk').onclick=check;$('toStory').onclick=()=>show('story');  }
+     <div class="actions"><button class="btn gold" id="chk">확인하기</button><button class="btn alt" id="toStory">이야기 다시 보기</button>${TEACHER?'':'<button class="btn alt" id="who">번호 바꾸기</button>'}</div>`;
+    $('chk').onclick=check;$('toStory').onclick=()=>show('story');
+    if($('who'))$('who').onclick=forget;  }
   $('board').innerHTML=slots.map((v,i)=>`<div class="slot ${v!==null?'full':''}" data-s="${i}" role="button" tabindex="0"><span class="n">${i+1}</span>${v!==null?evHTML(v)+'<span class="mark"></span>':'<span class="hint">빈칸</span>'}</div>`).join('');
   $('pool').innerHTML=pool.map(i=>`<button class="cardb ${slots.includes(i)?'used':''}" data-e="${i}">${evHTML(i)}</button>`).join('');
   $('tr').textContent=tries;peekUI();
@@ -386,6 +395,18 @@ function showBoard(mine){
   if(db){const ref=db.ref('silla'),f=sn=>draw(sn.val());ref.on('value',f,e=>{console.error(e);draw({})});boardOff=()=>ref.off('value',f)}else draw({});
   scrollTo({top:0,behavior:'smooth'});
 }
+let actx=null;
+function sfx(t){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const now=actx.currentTime;
+  const tone=(f,st,d,type,v)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,now+st);g.gain.linearRampToValueAtTime(v,now+st+.02);g.gain.exponentialRampToValueAtTime(.001,now+st+d);o.connect(g).connect(actx.destination);o.start(now+st);o.stop(now+st+d+.05)};
+  if(t==='ok')[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.35,'triangle',.25));
+  else{tone(160,0,.22,'sawtooth',.18);tone(120,.25,.35,'sawtooth',.18)}}catch(e){}}
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function boom(el){if(calm||!el)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,cols=['#ffc928','#d9a21b','#9e1f1f','#2d7a69','#ffffff','#ff7a3d'];
+  for(let k=0;k<60;k++){const d=document.createElement('i');d.className='cf';d.style.cssText=`left:${x}px;top:${y}px;background:${cols[k%cols.length]};${k%3?'':'border-radius:50%;'}`;document.body.appendChild(d);
+    const a=Math.random()*Math.PI*2,v=120+Math.random()*260,dx=Math.cos(a)*v,dy=Math.sin(a)*v-180;
+    d.animate([{transform:'translate(-50%,-50%) rotate(0)',opacity:1},{transform:`translate(${dx}px,${dy}px) rotate(${Math.random()*720-360}deg)`,opacity:1,offset:.6},{transform:`translate(${dx*1.1}px,${dy+260}px) rotate(${Math.random()*900}deg)`,opacity:0}],{duration:1200+Math.random()*500,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>d.remove()}}
+function warn(){const w=document.createElement('div');w.className='warnfx';w.innerHTML='<b>앗! 다시 생각해 봐요</b>';document.body.appendChild(w);
+  w.animate([{opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.7},{opacity:0}],{duration:1100}).onfinish=()=>w.remove()}
 function drawThink(){
   $('tleft').textContent=TH.length-tk;
   $('tcard').innerHTML=tk<TH.length?`<span>${TH[tq[tk]][0]}</span>`:'<span>모든 카드를 저울에 올렸어요!</span>';
@@ -394,10 +415,11 @@ function drawThink(){
 function sortCard(b){
   if(tlock||tk>=TH.length)return;
   const i=tq[tk],c=TH[i];
-  if(c[1]===b){tlock=true;const card=$('tcard');card.classList.add(b?'flyL':'flyR');$('tmsg').innerHTML=`<b class="${b?'lt':'dk'}">맞아요!</b> ${c[2]}`;
+  const btn=document.querySelector(`.tbtns .tb[data-b="${b}"]`);
+  if(c[1]===b){tlock=true;sfx('ok');boom(btn);const card=$('tcard');card.classList.add(b?'flyL':'flyR');$('tmsg').innerHTML=`<b class="${b?'lt':'dk'}">맞아요!</b> ${c[2]}`;
     setTimeout(()=>{card.classList.remove('flyL','flyR');bins[b].push(i);tk++;tlock=false;drawThink();tilt();
       if(tk===TH.length){rec({stage:'생각 쓰기 중'});setTimeout(showWrite,1300)}},550)}
-  else{tlock=true;$('tcard').classList.add('no');$('tmsg').textContent='다시 생각해 봐요! 이 일은 '+(c[1]?'나라에 도움이 된 일 아닐까요?':'아쉬움이 남는 일 아닐까요?');
+  else{tlock=true;sfx('bad');warn();$('tcard').classList.add('no');$('tmsg').textContent='다시 생각해 봐요! 이 일은 '+(c[1]?'나라에 도움이 된 일 아닐까요?':'아쉬움이 남는 일 아닐까요?');
     setTimeout(()=>{$('tcard').classList.remove('no');tlock=false},600)}
 }
 function show(v,fresh){
