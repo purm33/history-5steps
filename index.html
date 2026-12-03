@@ -223,7 +223,7 @@ function login(){
 let peek=1,playing=false,pool=[],slots=[],tries=0,t0=0,timer=null,showYear=false,checked=false;
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
   return a.every((v,i)=>v===i)?shuffle(a):a}
-function newGame(){if(!me&&!TEACHER){login();return}peek=1;playing=true;rec({stage:'1단계 중'});pool=shuffle([...EV.keys()]);slots=Array(8).fill(null);tries=0;checked=false;t0=0;clearInterval(timer);timer=null;drawGame();$('msg').textContent='사건 패를 누르면 연표판의 빈칸에 차례로 들어가요.'}
+function newGame(){if(!me&&!TEACHER){login();return}peek=1;playing=true;rec({stage:'1단계 중'});pool=shuffle([...EV.keys()]);slots=Array(8).fill(null);tries=0;checked=false;t0=0;clearInterval(timer);timer=null;drawGame();startTimer();$('msg').textContent='사건 패를 누르면 연표판의 빈칸에 차례로 들어가요.'}
 function evHTML(i){const e=EV[i];return `<div class="ev"><h3>${e.t}</h3><small>${e.s}</small>${showYear?`<span class="yr">${e.y}</span>`:''}</div>`}
 function startTimer(){if(timer)return;t0=Date.now();timer=setInterval(()=>{$('tm').textContent=Math.floor((Date.now()-t0)/1000)},500)}
 function drawGame(){
