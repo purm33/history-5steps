@@ -93,19 +93,31 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .mcard.up.ev2{border-color:var(--gold);font-weight:700}
 .mcard.got{background:color-mix(in srgb,var(--jade) 16%,var(--bg));border-color:var(--jade)}
 @media(max-width:600px){.mgrid{gap:7px;padding:8px}.mcard{aspect-ratio:3/4;font-size:13px;padding:4px}.mcard.up.who{font-size:17px}}
-#think .how{text-align:center}
-.tcard{max-width:640px;margin:8px auto 18px;min-height:110px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px 24px;border-radius:18px;background:var(--card);border:3px solid var(--red);font:22px/1.45 "Gowun Batang",serif;font-weight:700;box-shadow:0 6px 0 var(--line)}
+#think{margin:-24px calc(-1*max(4vw,14px)) -48px}
+.sky{padding:24px max(4vw,14px) 48px;background:linear-gradient(90deg,light-dark(#fff3c4,#3a2c08) 0 50%,light-dark(#1d2754,#0c1230) 50% 100%);color:var(--ink)}
+.sky .bar h2,.sky .how{background:var(--bg);border-radius:12px;padding:4px 12px}
+.sky .how{text-align:center;max-width:700px;margin:0 auto 14px;font-size:17px}
+.lt{color:#a8741a}.dk{color:#3a4a8a}
+.tcard{max-width:760px;margin:0 auto 6px;min-height:130px;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px 28px;border-radius:20px;background:var(--card);border:4px solid var(--red);font:clamp(22px,3.4vw,32px)/1.4 "Gowun Batang",serif;font-weight:700;box-shadow:0 8px 0 rgba(0,0,0,.18);transition:transform .5s cubic-bezier(.5,-.3,.7,1),opacity .5s}
 .tcard.no{animation:shake .4s;border-color:#d33}
-.tbins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.tbin{display:flex;flex-direction:column;justify-content:flex-start;border-radius:20px;padding:16px;min-height:220px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;border:3px solid;transition:transform .15s}
-.tbin:hover{transform:translateY(-3px)}
-.tbin h3{font-size:24px;text-align:center;margin-bottom:8px}
-.tbin.sun{background:color-mix(in srgb,var(--gold) 20%,var(--bg));border-color:var(--gold)}
-.tbin.sun h3{color:#a8741a}
-.tbin.shade{background:color-mix(in srgb,var(--jade) 16%,var(--bg));border-color:var(--jade)}
-.tbin.shade h3{color:var(--jade)}
-.tbin ul{margin:0;padding-left:20px;font-size:15px;line-height:1.5}
-@media(max-width:600px){.tcard{font-size:18px}.tbin{min-height:160px;padding:12px}.tbin h3{font-size:19px}}
+.tcard.flyL{transform:translate(-38%,150px) scale(.25) rotate(-12deg);opacity:0}
+.tcard.flyR{transform:translate(38%,150px) scale(.25) rotate(12deg);opacity:0}
+.scale{display:block;width:100%;max-width:640px;height:auto;margin:0 auto;overflow:visible}
+.tbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:820px;margin:6px auto 0}
+.tb{display:flex;align-items:center;justify-content:center;gap:14px;min-height:96px;border-radius:22px;border:0;cursor:pointer;font:clamp(24px,3.2vw,34px) "Black Han Sans",sans-serif;box-shadow:0 7px 0 rgba(0,0,0,.25);transition:transform .1s}
+.tb:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.tb svg{width:52px;height:52px;flex:none}
+.tb span{display:flex;flex-direction:column;line-height:1.05;text-align:left}
+.tb small{font:16px "Gowun Dodum",sans-serif;opacity:.85;margin-top:4px}
+.tb.sun{background:#ffc928;color:#5a3a00}
+.tb.moon{background:#2b3a7a;color:#fff}.tb.moon svg{color:#ffe9a8}
+.sky .msg{background:var(--bg);border-radius:12px;max-width:760px;margin:16px auto 0;padding:10px 14px;font-size:20px}
+.sky .msg:empty{display:none}
+.tlists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:820px;margin:16px auto 0}
+.tlists ul{margin:0;padding:10px 14px 10px 32px;border-radius:16px;font-size:17px;line-height:1.5;min-height:20px}
+.tlists ul:empty{visibility:hidden}
+.lsun{background:rgba(255,255,255,.75);color:#4a3200}.lmoon{background:rgba(255,255,255,.12);color:#fff}
+@media(max-width:600px){.tb{min-height:80px;gap:8px}.tb svg{width:38px;height:38px}.tlists ul{font-size:15px}}
 .login{max-width:440px;margin:20px auto;text-align:center;background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:28px 22px}
 .login h2{font-size:32px;margin-bottom:8px}
 .login input{font:28px "Black Han Sans",sans-serif;width:150px;text-align:center;padding:10px;border-radius:12px;border:3px solid var(--gold);background:var(--bg);color:var(--ink);margin:14px 0}
@@ -292,30 +304,47 @@ const TH=[
  ['고구려가 다스리던 북쪽의 넓은 땅을 잃었어요.',0,'만주 등 고구려의 넓은 땅은 통일 신라 땅이 되지 못했어요.'],
  ['통일 신라의 땅은 대동강에서 원산만 남쪽까지였어요.',0,'세 나라를 합쳤지만 땅은 오히려 좁아졌어요.']
 ];
-let tq=[],tk=0,tok=0,tlock=false,bins=[[],[]];
+let tq=[],tk=0,tlock=false,bins=[[],[]],ang=0;
+const SUN='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="9" fill="currentColor"/><g stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M20 3v5M20 32v5M3 20h5M32 20h5M8 8l3.5 3.5M28.5 28.5L32 32M8 32l3.5-3.5M28.5 11.5L32 8"/></g></svg>';
+const MOON='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M27 33A14 14 0 1 1 22 6a11 11 0 0 0 5 27z" fill="currentColor"/></svg>';
 function newThink(){
-  tq=shuffle([...TH.keys()]);tk=0;tok=0;tlock=false;bins=[[],[]];
-  $('think').innerHTML=`<div class="bar"><h2>3단계 · 통일의 빛과 그림자</h2><div class="stat"><span class="pill">남은 카드 <b id="tleft">${TH.length}</b>장</span></div></div>
-   <p class="how">삼국통일에는 <b style="color:#a8741a">잘한 점(빛)</b>도, <b style="color:var(--jade)">아쉬운 점(그림자)</b>도 있어요. 카드를 읽고 알맞은 바구니를 누르세요.</p>
+  tq=shuffle([...TH.keys()]);tk=0;tlock=false;bins=[[],[]];ang=0;
+  $('think').innerHTML=`<div class="sky">
+   <div class="bar"><h2>3단계 · 통일의 빛과 그림자</h2><div class="stat"><span class="pill">남은 카드 <b id="tleft">${TH.length}</b>장</span></div></div>
+   <p class="how">이 일은 삼국통일의 <b class="lt">잘한 점</b>일까요, <b class="dk">아쉬운 점</b>일까요? 골라서 저울에 올려 보세요!</p>
    <div class="tcard" id="tcard"></div>
-   <div class="tbins"><button class="tbin sun" data-b="1"><h3>빛 · 잘한 점</h3><ul id="b1"></ul></button><button class="tbin shade" data-b="0"><h3>그림자 · 아쉬운 점</h3><ul id="b0"></ul></button></div>
-   <div class="msg" id="tmsg"></div>`;
-  document.querySelectorAll('.tbin').forEach(b=>b.onclick=()=>sortCard(+b.dataset.b));
-  drawThink();
+   <svg class="scale" id="scale" viewBox="0 0 600 250" aria-label="빛과 그림자 저울"></svg>
+   <div class="tbtns"><button class="tb sun" data-b="1">${SUN}<span>잘한 점<small>빛</small></span></button><button class="tb moon" data-b="0">${MOON}<span>아쉬운 점<small>그림자</small></span></button></div>
+   <div class="msg" id="tmsg"></div>
+   <div class="tlists"><ul class="lsun" id="b1"></ul><ul class="lmoon" id="b0"></ul></div></div>`;
+  document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>sortCard(+b.dataset.b));
+  drawThink();drawScale();
 }
+function drawScale(){
+  const a=ang*Math.PI/180,L=210,cx=300,cy=70;
+  const lx=cx-L*Math.cos(a),ly=cy-L*Math.sin(a),rx=cx+L*Math.cos(a),ry=cy+L*Math.sin(a);
+  const pan=(x,y,n,c,dark,tc)=>{let t='';for(let k=0;k<n;k++){const col=k%4,row=k/4|0;t+=`<circle cx="${x-36+col*24}" cy="${y+68-row*20}" r="10" fill="${c}" stroke="${dark}" stroke-width="2"/>`}
+    return `<path d="M${x} ${y}L${x-60} ${y+80}M${x} ${y}L${x+60} ${y+80}" stroke="#8a6a3a" stroke-width="3"/>${t}<path d="M${x-72} ${y+80}h144a72 26 0 0 1-144 0z" fill="${c}" stroke="${dark}" stroke-width="3" opacity=".95"/><text x="${x}" y="${y+104}" text-anchor="middle" font-family="Black Han Sans,sans-serif" font-size="28" fill="${tc}">${n}</text>`};
+  $('scale').innerHTML=`<path d="M270 240h60l-12-160h-36z" fill="#9e1f1f"/><rect x="230" y="236" width="140" height="12" rx="6" fill="#6f1414"/>
+   <line x1="${lx}" y1="${ly}" x2="${rx}" y2="${ry}" stroke="#6b4a1e" stroke-width="12" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="14" fill="#d9a21b" stroke="#6b4a1e" stroke-width="4"/>
+   ${pan(lx,ly,bins[1].length,'#ffd34a','#8a5a00','#5a3a00')}${pan(rx,ry,bins[0].length,'#3a4a8a','#0b1230','#ffffff')}`;
+}
+function tilt(){const target=Math.max(-16,Math.min(16,(bins[0].length-bins[1].length)*6)),from=ang,t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/600),e=1-Math.pow(1-k,3);ang=from+(target-from)*e+Math.sin(k*Math.PI*3)*(1-k)*3;drawScale();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 function drawThink(){
   $('tleft').textContent=TH.length-tk;
-  $('tcard').innerHTML=tk<TH.length?`<span>${TH[tq[tk]][0]}</span>`:'<span>모든 카드를 나눴어요!</span>';
+  $('tcard').innerHTML=tk<TH.length?`<span>${TH[tq[tk]][0]}</span>`:'<span>모든 카드를 저울에 올렸어요!</span>';
   for(const b of [0,1])$('b'+b).innerHTML=bins[b].map(i=>`<li>${TH[i][0]}</li>`).join('');
 }
 function sortCard(b){
   if(tlock||tk>=TH.length)return;
   const i=tq[tk],c=TH[i];
-  if(c[1]===b){tok++;bins[b].push(i);tk++;$('tmsg').textContent='맞아요! '+c[2];drawThink();
-    if(tk===TH.length)rec({stage:'완료'});
-    if(tk===TH.length)setTimeout(()=>popup('삼국통일 박사 완성!',`세 단계를 모두 마쳤어요! 이제 모둠 친구들과 이야기해 봐요. "나는 신라의 삼국통일이 빛이 더 크다고 생각할까, 그림자가 더 크다고 생각할까? 그 까닭은?"`,
-      [['처음부터 다시','btn',()=>{newGame();show('game')}],['3단계 다시','btn alt',newThink]]),600)}
-  else{tlock=true;$('tcard').classList.add('no');$('tmsg').textContent='다시 생각해 봐요! 이 일은 '+(c[1]?'잘한 점일까요?':'아쉬운 점일까요?');
+  if(c[1]===b){tlock=true;const card=$('tcard');card.classList.add(b?'flyL':'flyR');$('tmsg').innerHTML=`<b class="${b?'lt':'dk'}">맞아요!</b> ${c[2]}`;
+    setTimeout(()=>{card.classList.remove('flyL','flyR');bins[b].push(i);tk++;tlock=false;drawThink();tilt();
+      if(tk===TH.length){rec({stage:'완료'});const n1=bins[1].length,n0=bins[0].length;
+        setTimeout(()=>popup('삼국통일 박사 완성!',`저울은 빛 ${n1} : 그림자 ${n0}! 그런데 카드 수만으로 정할 수 있을까요? 모둠 친구들과 이야기해 봐요. "나는 신라의 삼국통일이 빛이 더 크다고 생각할까, 그림자가 더 크다고 생각할까? 그 까닭은?"`,
+          [['처음부터 다시','btn',()=>{newGame();show('game')}],['3단계 다시','btn alt',newThink]]),1200)}},550)}
+  else{tlock=true;$('tcard').classList.add('no');$('tmsg').textContent='다시 생각해 봐요! 이 일은 '+(c[1]?'나라에 도움이 된 일 아닐까요?':'아쉬움이 남는 일 아닐까요?');
     setTimeout(()=>{$('tcard').classList.remove('no');tlock=false},600)}
 }
 function show(v,fresh){
