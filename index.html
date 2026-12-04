@@ -163,6 +163,28 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .ssun{background:#ffc928;color:#4a2f00}.smoon{background:#2b3a7a;color:#fff}.smoon h3 svg{color:#ffe9a8}
 .sline{text-align:center;font-size:clamp(19px,2.4vw,25px);line-height:1.6;margin:22px 0 8px}
 @media(max-width:640px){.sumcols{grid-template-columns:1fr}}
+.dhead{text-align:center;margin-bottom:10px}.dhead h3{font-size:clamp(26px,3.4vw,36px);color:var(--red)}.dhead p{margin:4px 0 0;font-size:17px}
+.field{position:relative;height:clamp(230px,34vw,320px);border-radius:20px;overflow:hidden;border:3px solid var(--line)}
+.field.land{background:linear-gradient(#bfe3f5 0 30%,#8fbf5a 30% 100%)}
+.field.sea{background:linear-gradient(#bfe3f5 0 30%,#2a8aa0 30% 100%)}
+.field.hit{animation:shake .35s}
+.castle{position:absolute;left:1%;bottom:8%;width:13%;min-width:70px}
+.castle svg{width:100%;height:auto;display:block}
+.hp{display:flex;gap:3px;justify-content:center;margin-top:4px}.hp i{width:14px;height:14px;border-radius:3px;background:#555;opacity:.35}.hp i.on{background:#e02424;opacity:1}
+.foe{position:absolute;width:clamp(44px,6vw,60px);height:clamp(44px,6vw,60px);transform:translate(-50%,0);display:flex;align-items:center;justify-content:center;border-radius:12px;background:#2b2b2b;border:3px solid #f2c230;box-shadow:0 5px 0 rgba(0,0,0,.3)}
+.sea .foe{border-radius:6px 6px 24px 24px;background:#5a3a1a}
+.foe span{font:clamp(22px,3vw,30px) "Black Han Sans",sans-serif;color:#f2c230}
+.foe.down{transition:transform .5s,opacity .5s;transform:translate(-50%,40px) rotate(70deg);opacity:0}
+.left{position:absolute;right:12px;top:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:4px 14px;font-weight:700}
+.arrow{position:absolute;left:0;top:0;width:46px;height:4px;background:#3b2a1a;transform-origin:left center;z-index:3}
+.arrow::after{content:"";position:absolute;right:-8px;top:-5px;border-left:12px solid #3b2a1a;border-top:7px solid transparent;border-bottom:7px solid transparent}
+.dq{max-width:820px;margin:16px auto 0;background:var(--card);border:3px solid var(--red);border-radius:20px;padding:16px 18px;text-align:center}
+.dq.no{animation:shake .35s}
+.dq p{margin:0 0 12px;font:clamp(21px,2.8vw,28px)/1.4 "Gowun Batang",serif;font-weight:700}
+.dopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dopt{min-height:60px;border-radius:14px;border:3px solid var(--line);background:var(--panel);color:var(--ink);font:clamp(17px,2.2vw,22px) "Black Han Sans",sans-serif;cursor:pointer;padding:6px}
+.dopt:hover{border-color:var(--gold)}.dopt.right{background:var(--jade);color:#fff;border-color:var(--jade)}.dopt.wrong{background:#e02424;color:#fff;border-color:#e02424;opacity:.6}
+@media(max-width:600px){.dopts{grid-template-columns:1fr}}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes pop{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:rotate(-4deg)}}
 .stamp{animation:pop .4s ease-out}
@@ -186,6 +208,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <section id="story"></section>
   <section id="game" hidden></section>
   <section id="match" hidden></section>
+  <section id="defend" hidden></section>
   <section id="think" hidden></section>
   <section id="rec" hidden></section>
 </main>
@@ -329,13 +352,86 @@ function flip(i){
   if(a.p===b.p){done.add(a.p);open=[];drawMatch();$('mmsg').textContent=`딩동댕! ${PAIRS[a.p][0]} — ${PAIRS[a.p][1]}`;
     if(done.size===8){clearInterval(mtimer);mtimer=null;const sec=Math.floor((Date.now()-mt0)/1000);
       rec({stage:'3단계 중',s2:{sec,flips}});
-      popup('2단계 성공!',`${sec}초 동안 ${flips}번 뒤집어서 8쌍을 모두 찾았어요! 마지막 3단계에서는 삼국통일을 깊이 생각해 볼 거예요.`,
-        [['3단계 빛과 그림자','btn',()=>show('think',true)],['짝맞추기 다시','btn alt',newMatch]])}}
+      popup('2단계 성공!',`${sec}초 동안 ${flips}번 뒤집어서 8쌍을 모두 찾았어요! 이제 3단계에서 당나라 군대를 막으러 가요!`,
+        [['3단계 나당 전쟁 방어전','btn',()=>show('defend',true)],['짝맞추기 다시','btn alt',newMatch]])}}
   else{lock=true;$('mmsg').textContent='짝이 아니에요. 잘 기억해 두세요!';setTimeout(()=>{open=[];lock=false;drawMatch()},1000)}
 }
 function peekUI(){if(location.hash==='#teacher')return;const b=$('toStory');if(b){b.disabled=!peek;b.textContent=peek?'이야기 다시 보기 (1번)':'이야기 다시 보기 끝'}
   $('tStory').disabled=playing&&!peek;$('tStory').style.opacity=playing&&!peek?.45:''}
-// 3단계 빛과 그림자
+// 3단계 나당 전쟁 방어전
+const DQ=[
+ [['신라와 당나라가 맺은 동맹의 이름은?','나당 동맹','나제 동맹','고당 동맹'],
+  ['황산벌 전투에서 신라군을 이끈 장군은?','김유신','계백','연개소문'],
+  ['백제가 멸망한 해는?','660년','668년','553년'],
+  ['고구려가 멸망한 해는?','668년','660년','676년'],
+  ['당이 백제 땅에 세운 기관은?','웅진도독부','안동도호부','대야성'],
+  ['당이 고구려 땅에 세운 기관은?','안동도호부','웅진도독부','사비성'],
+  ['나당 전쟁 때 신라를 이끈 왕은?','문무왕','진흥왕','의자왕'],
+  ['매소성에 쳐들어온 당나라 군대는 약 몇 명?','20만 명','2천 명','5천 명']],
+ [['기벌포는 어느 강의 하구일까요?','금강','한강','대동강'],
+  ['기벌포 전투는 어디에서 벌어졌나요?','바다','산꼭대기','사막'],
+  ['신라의 삼국통일이 완성된 해는?','676년','668년','648년'],
+  ['통일 신라 땅의 북쪽 끝은?','대동강~원산만','압록강~두만강','한강'],
+  ['당나라가 신라와 싸우게 된 까닭은?','한반도 전체를 차지하려고','신라가 먼저 약속을 어겨서','고구려가 부탁해서'],
+  ['나당 전쟁 때 신라와 함께 싸운 사람들은?','고구려·백제의 남은 사람들','왜나라 군대','당나라 장군들'],
+  ['김춘추가 왕이 된 뒤의 이름은?','태종 무열왕','문무왕','진흥왕'],
+  ['나당 전쟁에서 신라가 이긴 두 싸움은?','매소성·기벌포','황산벌·평양성','대야성·사비성']]
+];
+const RD=[{name:'매소성 전투',sub:'육지에서 당나라 20만 대군을 막아라!',cls:'land',foe:'唐'},{name:'기벌포 전투',sub:'바다로 쳐들어온 당나라 수군을 막아라!',cls:'sea',foe:'唐'}];
+const NFOE=6,MAXHP=5,CROSS=24000;
+let D=null;
+function newDefend(){if(D&&D.raf)cancelAnimationFrame(D.raf);D={round:0,wrong:0,t0:Date.now(),raf:0};rec({stage:'3단계 중'});startRound()}
+function startRound(){
+  const R=RD[D.round];
+  Object.assign(D,{hp:MAXHP,foes:[],spawned:0,killed:0,last:performance.now(),nextSpawn:0,qs:shuffle([...DQ[D.round].keys()]),qi:0,lock:false,over:false});
+  $('defend').innerHTML=`<div class="bar"><h2>3단계 · 나당 전쟁 방어전</h2><div class="stat"><span class="pill">${D.round+1} / 2 라운드</span><span class="pill">⏱ <b id="dtm">0</b>초</span></div></div>
+   <div class="dhead"><h3>${R.name}</h3><p>${R.sub} 문제를 맞히면 화살이 날아가요.</p></div>
+   <div class="field ${R.cls}" id="field"><div class="castle"><svg viewBox="0 0 120 140"><rect x="10" y="50" width="100" height="90" fill="#9e1f1f"/><path d="M10 50v-14h16v14h16v-14h16v14h16v-14h16v14h16v-14h8v14" fill="#9e1f1f"/><path d="M0 40l60-36 60 36z" fill="#d9a21b"/><path d="M48 140v-36a12 12 0 0 1 24 0v36z" fill="#3b1210"/><text x="60" y="88" text-anchor="middle" font-size="26" font-family="Black Han Sans,sans-serif" fill="#ffd34a">羅</text></svg><div class="hp" id="hp"></div></div>
+    <div class="foes" id="foes"></div><div class="left" id="dleft"></div></div>
+   <div class="dq" id="dq"></div><div class="msg" id="dmsg"></div>`;
+  drawHP();askQ();D.last=performance.now();D.raf=requestAnimationFrame(tickD);
+}
+function drawHP(){$('hp').innerHTML=Array.from({length:MAXHP},(_,i)=>`<i class="${i<D.hp?'on':''}"></i>`).join('');$('dleft').textContent=`남은 적 ${NFOE-D.killed}`}
+function askQ(){const q=DQ[D.round][D.qs[D.qi%D.qs.length]],opts=shuffle([1,2,3]).map(k=>q[k]);
+  $('dq').innerHTML=`<p>${q[0]}</p><div class="dopts">${opts.map(o=>`<button class="dopt">${o}</button>`).join('')}</div>`;
+  document.querySelectorAll('.dopt').forEach(b=>b.onclick=()=>answerD(b,b.textContent===q[1]))}
+function tickD(t){
+  if(!D||D.over)return;
+  const dt=Math.min(100,t-D.last);D.last=t;
+  if(!$('defend').hidden&&!$('win').classList.contains('show')){
+    $('dtm').textContent=Math.floor((Date.now()-D.t0)/1000);
+    D.nextSpawn-=dt;
+    if(D.spawned<NFOE&&(D.nextSpawn<=0||!D.foes.length)){const el=document.createElement('div');el.className='foe';el.innerHTML=`<span>${RD[D.round].foe}</span>`;$('foes').appendChild(el);D.foes.push({x:100,el,lane:D.spawned%3});D.spawned++;D.nextSpawn=4200}
+    for(const f of D.foes){f.x-=dt/CROSS*88;f.el.style.left=f.x+'%';f.el.style.top=(18+f.lane*26)+'%'}
+    const hit=D.foes.filter(f=>f.x<=12);
+    for(const f of hit){D.foes.splice(D.foes.indexOf(f),1);f.el.remove();D.killed++;D.hp--;sfx('bad');$('field').classList.remove('hit');void $('field').offsetWidth;$('field').classList.add('hit');drawHP()}
+    if(D.hp<=0)return loseRound();
+    if(D.killed>=NFOE)return winRound();
+  }
+  D.raf=requestAnimationFrame(tickD);
+}
+function answerD(btn,ok){
+  if(D.lock||D.over)return;
+  if(ok){sfx('ok');btn.classList.add('right');D.qi++;
+    let f=D.foes.slice().sort((a,b)=>a.x-b.x)[0];
+    if(!f&&D.spawned<NFOE){D.spawned++;D.killed++;drawHP();$('dmsg').textContent='맞아요! 다가오기 전에 막아 냈어요.'}
+    else if(f){D.foes.splice(D.foes.indexOf(f),1);shoot(f);D.killed++;drawHP();$('dmsg').textContent='명중! 당나라 군대를 물리쳤어요.'}
+    D.lock=true;setTimeout(()=>{D.lock=false;if(!D.over)askQ()},450)}
+  else{sfx('bad');D.wrong++;btn.classList.add('wrong');btn.disabled=true;$('dmsg').textContent='앗! 틀렸어요. 적이 빠르게 다가와요!';
+    const f=D.foes.slice().sort((a,b)=>a.x-b.x)[0];if(f)f.x=Math.max(11,f.x-14);
+    $('dq').classList.remove('no');void $('dq').offsetWidth;$('dq').classList.add('no')}
+}
+function shoot(f){const fr=$('field').getBoundingClientRect(),er=f.el.getBoundingClientRect(),a=document.createElement('i');a.className='arrow';$('field').appendChild(a);
+  const sx=fr.width*.11,sy=fr.height*.45,ex=er.left-fr.left+er.width/2,ey=er.top-fr.top+er.height/2,ang=Math.atan2(ey-sy,ex-sx)*180/Math.PI;
+  a.animate([{transform:`translate(${sx}px,${sy}px) rotate(${ang}deg)`},{transform:`translate(${ex}px,${ey}px) rotate(${ang}deg)`}],{duration:280,easing:'linear'}).onfinish=()=>{a.remove();f.el.classList.add('down');boom(f.el);setTimeout(()=>f.el.remove(),500)}}
+function loseRound(){D.over=true;cancelAnimationFrame(D.raf);
+  popup('성이 무너졌어요!',`당나라 군대가 성을 넘어왔어요. 문제를 더 빨리 맞혀서 다시 막아 봐요!`,[[`${RD[D.round].name} 다시`,'btn',startRound]])}
+function winRound(){D.over=true;cancelAnimationFrame(D.raf);
+  if(D.round===0){popup('매소성 승리!',`육지에서 당나라 대군을 물리쳤어요! 이제 바다로 쳐들어온 수군을 막으러 가요.`,[['기벌포로 출동!','btn',()=>{D.round=1;startRound()}]]);return}
+  const sec=Math.floor((Date.now()-D.t0)/1000);rec({stage:'4단계 중',s3:{sec,wrong:D.wrong}});
+  popup('나당 전쟁 승리!',`${sec}초 동안 싸워 당나라를 한반도에서 몰아냈어요! (틀린 답 ${D.wrong}번) 676년, 드디어 삼국통일이 완성되었어요.`,
+    [['4단계 빛과 그림자','btn',()=>show('think',true)],['3단계 다시','btn alt',newDefend]])}
+// 4단계 빛과 그림자
 const TH=[
  ['당나라 군대를 한반도에서 몰아냈어요.',1,'나당 전쟁에서 이겨 우리 땅을 스스로 지켜 냈어요.'],
  ['세 나라 사람들이 처음으로 한 나라에서 살게 되었어요.',1,'오랫동안 나뉘어 있던 사람들이 하나로 모였어요.'],
@@ -351,7 +447,7 @@ const MOON='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M27 33A14 14 0 
 function newThink(){
   tq=shuffle([...TH.keys()]);tk=0;tlock=false;bins=[[],[]];ang=0;
   $('think').innerHTML=`<div class="sky">
-   <div class="bar"><h2>3단계 · 통일의 빛과 그림자</h2><div class="stat"><span class="pill">남은 카드 <b id="tleft">${TH.length}</b>장</span></div></div>
+   <div class="bar"><h2>4단계 · 통일의 빛과 그림자</h2><div class="stat"><span class="pill">남은 카드 <b id="tleft">${TH.length}</b>장</span></div></div>
    <p class="how">이 일은 삼국통일의 <b class="lt">잘한 점</b>일까요, <b class="dk">아쉬운 점</b>일까요? 골라서 저울에 올려 보세요!</p>
    <div class="tcard" id="tcard"></div>
    <svg class="scale" id="scale" viewBox="0 0 600 250" aria-label="빛과 그림자 저울"></svg>
@@ -448,27 +544,28 @@ function sortCard(b){
 function show(v,fresh){
   if(v==='rec'&&window.drawRec)setTimeout(drawRec);
   if(v==='story'&&playing&&location.hash!=='#teacher'&&$('story').hidden){if(!peek)return;peek--;peekUI()}
-  for(const s of ['story','game','match','think','rec'])$(s).hidden=v!==s;
+  for(const s of ['story','game','match','defend','think','rec'])$(s).hidden=v!==s;
   $('tStory').setAttribute('aria-selected',v==='story');
-  if($('tMatch')){$('tGame').setAttribute('aria-selected',v==='game');$('tMatch').setAttribute('aria-selected',v==='match');$('tThink').setAttribute('aria-selected',v==='think');$('tRec').setAttribute('aria-selected',v==='rec')}
+  if($('tMatch')){$('tGame').setAttribute('aria-selected',v==='game');$('tMatch').setAttribute('aria-selected',v==='match');$('tDef').setAttribute('aria-selected',v==='defend');$('tThink').setAttribute('aria-selected',v==='think');$('tRec').setAttribute('aria-selected',v==='rec')}
   else $('tGame').setAttribute('aria-selected',v!=='story');
   if(v==='game'&&!$('board'))newGame();
   if(v==='match'&&(fresh||!$('mgrid')))newMatch();
+  if(v==='defend'&&(fresh||!$('field')))newDefend();
   if(v==='think'&&(fresh||!$('tcard')))newThink();
   scrollTo({top:0,behavior:'smooth'});
 }
 $('tStory').onclick=()=>show('story');$('tGame').onclick=()=>show('game');
 if(location.hash==='#teacher'){
   const tb=document.querySelector('.tabs');
-  tb.insertAdjacentHTML('beforeend','<button role="tab" id="tMatch" aria-selected="false">2단계</button><button role="tab" id="tThink" aria-selected="false">3단계</button><button role="tab" id="tRec" aria-selected="false">학생 기록</button>');
+  tb.insertAdjacentHTML('beforeend','<button role="tab" id="tMatch" aria-selected="false">2단계</button><button role="tab" id="tDef" aria-selected="false">3단계</button><button role="tab" id="tThink" aria-selected="false">4단계</button><button role="tab" id="tRec" aria-selected="false">학생 기록</button>');
   $('tRec').onclick=()=>show('rec');
   let rows={},armed=false;
   const drawRec=()=>{const list=Object.values(rows||{}).filter(r=>r&&r.num).sort((a,b)=>a.num-b.num);
     const done=list.filter(r=>r.stage==='완료').length;
     $('rec').innerHTML=`<div class="bar"><h2>학생 기록</h2><div class="stat"><span class="pill">참여 <b>${list.length}</b>명</span><span class="pill">완료 <b>${done}</b>명</span></div></div>
      ${db?'':'<p class="msg">기록 저장소에 연결되지 않았어요. GitHub 주소에서 열어 주세요.</p>'}
-     <div class="scroll"><table class="rk"><thead><tr><th>번호</th><th>1단계 시간</th><th>1단계 확인</th><th>2단계 시간</th><th>2단계 뒤집기</th><th>지금</th><th>지우기</th></tr></thead><tbody>
-     ${list.map(r=>`<tr><td class="num">${Number(r.num)}번</td><td>${r.s1?Number(r.s1.sec)+'초':'-'}</td><td>${r.s1?Number(r.s1.tries)+'번':'-'}</td><td>${r.s2?Number(r.s2.sec)+'초':'-'}</td><td>${r.s2?Number(r.s2.flips)+'번':'-'}</td><td class="${r.stage==='완료'?'tot':''}">${String(r.stage||'').replace(/[<>&]/g,'')}</td><td><button class="del" data-n="${Number(r.num)}">지우기</button></td></tr>`).join('')||'<tr><td colspan="7">아직 들어온 학생이 없어요.</td></tr>'}
+     <div class="scroll"><table class="rk"><thead><tr><th>번호</th><th>1단계 시간</th><th>1단계 확인</th><th>2단계 시간</th><th>2단계 뒤집기</th><th>3단계 시간</th><th>3단계 틀림</th><th>지금</th><th>지우기</th></tr></thead><tbody>
+     ${list.map(r=>`<tr><td class="num">${Number(r.num)}번</td><td>${r.s1?Number(r.s1.sec)+'초':'-'}</td><td>${r.s1?Number(r.s1.tries)+'번':'-'}</td><td>${r.s2?Number(r.s2.sec)+'초':'-'}</td><td>${r.s2?Number(r.s2.flips)+'번':'-'}</td><td>${r.s3?Number(r.s3.sec)+'초':'-'}</td><td>${r.s3?Number(r.s3.wrong)+'번':'-'}</td><td class="${r.stage==='완료'?'tot':''}">${String(r.stage||'').replace(/[<>&]/g,'')}</td><td><button class="del" data-n="${Number(r.num)}">지우기</button></td></tr>`).join('')||'<tr><td colspan="9">아직 들어온 학생이 없어요.</td></tr>'}
      </tbody></table></div>
      <h3 class="oph">학생 생각</h3>
      <div class="ops">${list.filter(r=>r.opinion&&r.opinion.text).map(r=>`<div class="op ${r.opinion.side==='빛'?'osun':'omoon'}"><b>${Number(r.num)}번 · ${r.opinion.side==='빛'?'빛이 더 커요':'그림자가 더 커요'}</b><p>${esc(r.opinion.text)}</p></div>`).join('')||'<p class="note">아직 제출한 생각이 없어요.</p>'}</div>
@@ -482,8 +579,8 @@ if(location.hash==='#teacher'){
   if(db)db.ref('silla').on('value',sn=>{rows=sn.val()||{};if(!$('rec').hidden)drawRec()},e=>console.error(e));
   window.drawRec=drawRec;show('rec');
   $('tGame').textContent='1단계';$('tStory').textContent='이야기';
-  $('tMatch').onclick=()=>show('match',true);$('tThink').onclick=()=>show('think',true);
-  document.querySelector('header p').textContent='교사용 화면 · 1~3단계를 바로 골라 미리 볼 수 있어요';
+  $('tMatch').onclick=()=>show('match',true);$('tThink').onclick=()=>show('think',true);$('tDef').onclick=()=>show('defend',true);
+  document.querySelector('header p').textContent='교사용 화면 · 1~4단계를 바로 골라 미리 볼 수 있어요';
 }
 drawStory();
 }
