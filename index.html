@@ -174,6 +174,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .foe{position:absolute;width:clamp(44px,6vw,60px);height:clamp(44px,6vw,60px);transform:translate(-50%,0);display:flex;align-items:center;justify-content:center;border-radius:12px;background:#2b2b2b;border:3px solid #f2c230;box-shadow:0 5px 0 rgba(0,0,0,.3)}
 .sea .foe{border-radius:6px 6px 24px 24px;background:#5a3a1a}
 .foe span{font:clamp(22px,3vw,30px) "Black Han Sans",sans-serif;color:#f2c230}
+.foe.boss{width:clamp(60px,8vw,82px);height:clamp(60px,8vw,82px);background:#7a1010;border-color:#ffd34a;border-width:4px}
+.foe.boss span{font-size:clamp(30px,4vw,42px)}
+.foe em{position:absolute;top:-14px;left:50%;transform:translateX(-50%);display:flex;gap:3px}.foe em b{width:16px;height:8px;border-radius:3px;background:#e02424}.foe em b.gone{background:#555}
+.foe.hurt{animation:shake .3s}
 .foe.down{transition:transform .5s,opacity .5s;transform:translate(-50%,40px) rotate(70deg);opacity:0}
 .left{position:absolute;right:12px;top:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:999px;padding:4px 14px;font-weight:700}
 #dcv{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
@@ -372,7 +376,15 @@ const DQ=[
   ['당이 백제 땅에 세운 기관은?','웅진도독부','안동도호부','대야성'],
   ['당이 고구려 땅에 세운 기관은?','안동도호부','웅진도독부','사비성'],
   ['나당 전쟁 때 신라를 이끈 왕은?','문무왕','진흥왕','의자왕'],
-  ['매소성에 쳐들어온 당나라 군대는 약 몇 명?','20만 명','2천 명','5천 명']],
+  ['매소성에 쳐들어온 당나라 군대는 약 몇 명?','20만 명','2천 명','5천 명'],
+  ['백제의 마지막 수도는?','사비성','평양성','금성'],
+  ['평양성이 무너질 무렵 고구려가 약해진 까닭은?','연개소문의 아들들이 다퉈서','큰 홍수가 나서','신라와 동맹을 맺어서'],
+  ['김춘추가 맨 처음 도움을 청하러 간 나라는?','고구려','왜','당나라'],
+  ['대야성 싸움으로 딸을 잃은 신라 사람은?','김춘추','김유신','관창'],
+  ['황산벌에서 홀로 적진에 뛰어든 어린 화랑은?','관창','계백','을지문덕'],
+  ['5천 결사대를 이끈 백제 장군은?','계백','김유신','을지문덕'],
+  ['한강 유역을 차지한 신라의 왕은?','진흥왕','문무왕','의자왕'],
+  ['나당 동맹을 맺은 해는?','648년','660년','676년']],
  [['기벌포는 어느 강의 하구일까요?','금강','한강','대동강'],
   ['기벌포 전투는 어디에서 벌어졌나요?','바다','산꼭대기','사막'],
   ['신라의 삼국통일이 완성된 해는?','676년','668년','648년'],
@@ -380,17 +392,25 @@ const DQ=[
   ['당나라가 신라와 싸우게 된 까닭은?','한반도 전체를 차지하려고','신라가 먼저 약속을 어겨서','고구려가 부탁해서'],
   ['나당 전쟁 때 신라와 함께 싸운 사람들은?','고구려·백제의 남은 사람들','왜나라 군대','당나라 장군들'],
   ['김춘추가 왕이 된 뒤의 이름은?','태종 무열왕','문무왕','진흥왕'],
-  ['나당 전쟁에서 신라가 이긴 두 싸움은?','매소성·기벌포','황산벌·평양성','대야성·사비성']]
+  ['나당 전쟁에서 신라가 이긴 두 싸움은?','매소성·기벌포','황산벌·평양성','대야성·사비성'],
+  ['세 나라가 하나가 되어 생긴 좋은 점은?','문화가 합쳐져 발전했다','땅이 아주 넓어졌다','당나라와 더 친해졌다'],
+  ['삼국통일의 아쉬운 점은?','고구려의 북쪽 땅을 잃었다','전쟁이 끝났다','문화가 발전했다'],
+  ['당나라가 신라 땅에 두려고 한 기관은?','계림도독부','웅진도독부','안동도호부'],
+  ['기벌포 전투가 일어난 해는?','676년','675년','660년'],
+  ['매소성 전투가 일어난 해는?','675년','676년','668년'],
+  ['백제·고구려가 무너진 뒤 당나라가 바란 것은?','한반도 전체를 다스리기','신라와 영원한 친구 되기','군대를 모두 집에 보내기'],
+  ['삼국통일을 완성한 신라의 왕은?','문무왕','태종 무열왕','진흥왕'],
+  ['신라 수군이 당나라 배와 싸운 곳은?','기벌포','매소성','황산벌']]
 ];
 const RD=[{name:'매소성 전투',sub:'육지에서 당나라 20만 대군을 막아라!',cls:'land',foe:'唐'},{name:'기벌포 전투',sub:'바다로 쳐들어온 당나라 수군을 막아라!',cls:'sea',foe:'唐'}];
-const GOAL=5,MAXHP=3,CROSS=30000,GAIN=1,MAXON=3;
+const GOAL=5,MAXHP=3,CROSS=19000,GAIN=1,MAXON=3,TYPES=['line','wave','spin'];
 let D=null;
 function newDefend(){if(D&&D.raf)cancelAnimationFrame(D.raf);D={round:0,wrong:0,t0:Date.now(),raf:0};rec({stage:'3단계 중'});startRound()}
 function startRound(){
   const R=RD[D.round];
   Object.assign(D,{hp:MAXHP,foes:[],spawned:0,killed:0,last:performance.now(),nextSpawn:1500,qs:shuffle([...DQ[D.round].keys()]),qi:0,lock:false,over:false,arrows:0,shots:[],aim:null});
   $('defend').innerHTML=`<div class="bar"><h2>3단계 · 나당 전쟁 방어전</h2><div class="stat"><span class="pill">${D.round+1} / 2 라운드</span><span class="pill">⏱ <b id="dtm">0</b>초</span></div></div>
-   <div class="dhead"><h3>${R.name}</h3><p>${R.sub} <b>문제를 맞히면 화살 ${GAIN}개</b>를 받아요. 화면을 눌러 조준해서 쏘세요! 적 ${GOAL}명을 물리치면 승리, 적이 성에 닿으면 목숨(♥ ${MAXHP}개)이 줄어요.</p></div>
+   <div class="dhead"><h3>${R.name}</h3><p>${R.sub} <b>문제를 맞히면 화살 ${GAIN}개</b>를 받아요. 화면을 눌러 조준해서 쏘세요! 적 ${GOAL}명을 물리치면 승리! 마지막 5번째는 <b>화살 2발</b>이 필요한 장군이에요. 적이 성에 닿으면 목숨(♥ ${MAXHP}개)이 줄어요.</p></div>
    <div class="field ${R.cls}" id="field"><div class="castle"><svg viewBox="0 0 120 140"><rect x="10" y="50" width="100" height="90" fill="#9e1f1f"/><path d="M10 50v-14h16v14h16v-14h16v14h16v-14h16v14h16v-14h8v14" fill="#9e1f1f"/><path d="M0 40l60-36 60 36z" fill="#d9a21b"/><path d="M48 140v-36a12 12 0 0 1 24 0v36z" fill="#3b1210"/><text x="60" y="88" text-anchor="middle" font-size="26" font-family="Black Han Sans,sans-serif" fill="#ffd34a">羅</text></svg><div class="hp" id="hp"></div></div>
     <div class="foes" id="foes"></div><canvas id="dcv"></canvas><div class="left" id="dleft"></div><div class="quiver" id="quiver"></div></div>
    <div class="dq" id="dq"></div><div class="msg" id="dmsg"></div>`;
@@ -421,9 +441,17 @@ function tickD(t){
   if(!$('defend').hidden&&!$('win').classList.contains('show')){
     $('dtm').textContent=Math.floor((Date.now()-D.t0)/1000);
     D.nextSpawn-=dt;
-    if(D.foes.length<MAXON&&(D.nextSpawn<=0||!D.foes.length)){const el=document.createElement('div');el.className='foe';el.innerHTML=`<span>${RD[D.round].foe}</span>`;$('foes').appendChild(el);D.foes.push({x:100,el,base:22+(D.spawned%3)*20+Math.random()*8,amp:8+Math.random()*8,ph:Math.random()*6.3,w:.0016+Math.random()*.0014});D.spawned++;D.nextSpawn=5200}
-    for(const f of D.foes){f.x-=dt/CROSS*86;f.ph+=dt*f.w;f.el.style.left=f.x+'%';f.el.style.top=Math.max(4,Math.min(74,f.base+Math.sin(f.ph)*f.amp))+'%'}
-    const hit=D.foes.filter(f=>f.x<=13);
+    const boss=D.killed>=GOAL-1;
+    if(boss?!D.foes.some(f=>f.boss)&&D.nextSpawn<=0:D.foes.length<MAXON&&(D.nextSpawn<=0||!D.foes.length)){
+      const el=document.createElement('div'),type=boss?'wave':TYPES[D.spawned%3];el.className='foe'+(boss?' boss':'');
+      el.innerHTML=boss?'<span>將</span><em><b></b><b></b></em>':`<span>${RD[D.round].foe}</span>`;$('foes').appendChild(el);
+      D.foes.push({x:100,el,type,boss,hp:boss?2:1,base:22+(D.spawned%3)*20+Math.random()*8,amp:type==='spin'?14:10+Math.random()*8,ph:Math.random()*6.3,w:type==='spin'?.004:.0022+Math.random()*.0016});
+      if(boss)$('dmsg').textContent='당나라 장군이 나타났어요! 화살 2발을 맞혀야 쓰러져요!';
+      D.spawned++;D.nextSpawn=boss?99999:3600}
+    for(const f of D.foes){f.x-=dt/CROSS*86*(f.boss?.8:1);f.ph+=dt*f.w;
+      const dx=f.type==='spin'?Math.cos(f.ph)*5:0,y=f.type==='line'?f.base:f.base+Math.sin(f.ph)*f.amp;
+      f.el.style.left=(f.x+dx)+'%';f.el.style.top=Math.max(4,Math.min(72,y))+'%'}
+    const hit=D.foes.filter(f=>f.x<=13);if(hit.some(f=>f.boss))D.nextSpawn=900;
     for(const f of hit){D.foes.splice(D.foes.indexOf(f),1);f.el.remove();D.hp--;$('dmsg').textContent='적이 성에 닿았어요! 목숨이 하나 줄었어요.';sfx('bad');$('field').classList.remove('hit');void $('field').offsetWidth;$('field').classList.add('hit');drawHP()}
     // 화살
     const P=phys(),cv=$('dcv'),dpr=devicePixelRatio||1;
@@ -434,7 +462,10 @@ function tickD(t){
     const s1=dt/1000;
     D.shots=D.shots.filter(a=>{a.vy+=P.g*s1;a.x+=a.vx*s1;a.y+=a.vy*s1;
       const hb=boxes.find(b=>!b.f.dead&&a.x>b.l-6&&a.x<b.r+6&&a.y>b.t-6&&a.y<b.b+6);
-      if(hb){hb.f.dead=true;D.foes.splice(D.foes.indexOf(hb.f),1);hb.f.el.classList.add('down');boom(hb.f.el);sfx('ok');setTimeout(()=>hb.f.el.remove(),500);D.killed++;drawHP();$('dmsg').textContent='명중! 당나라 군대를 물리쳤어요.';return false}
+      if(hb){const f=hb.f;f.hp--;
+        if(f.hp>0){f.el.querySelector('em b:last-child').classList.add('gone');f.el.classList.remove('hurt');void f.el.offsetWidth;f.el.classList.add('hurt');sfx('ok');$('dmsg').textContent='장군이 화살을 맞았어요! 한 발 더!';return false}
+        f.dead=true;D.foes.splice(D.foes.indexOf(f),1);f.el.classList.add('down');boom(f.el);sfx('ok');setTimeout(()=>f.el.remove(),500);D.killed++;drawHP();
+        $('dmsg').textContent=f.boss?'당나라 장군을 쓰러뜨렸어요!':'명중! 당나라 군대를 물리쳤어요.';if(D.killed===GOAL-1)D.nextSpawn=1200;return false}
       if(a.x>P.w+40||a.y>P.h+40||a.x<-40)return false;
       const ang=Math.atan2(a.vy,a.vx);c.save();c.translate(a.x,a.y);c.rotate(ang);c.fillStyle='#3b2a1a';c.fillRect(-34,-2,34,4);c.beginPath();c.moveTo(6,0);c.lineTo(-6,-6);c.lineTo(-6,6);c.fill();c.fillStyle='#e02424';c.fillRect(-36,-5,8,10);c.restore();return true});
     if(D.aim&&D.arrows){const a=Math.atan2(D.aim.y-P.oy,D.aim.x-P.ox);let x=P.ox,y=P.oy,vx=Math.cos(a)*P.v,vy=Math.sin(a)*P.v;c.fillStyle='rgba(255,255,255,.9)';
@@ -449,9 +480,12 @@ function answerD(btn,ok){
   if(D.lock||D.over)return;
   if(ok){sfx('ok');btn.classList.add('right');D.qi++;D.arrows+=GAIN;drawHP();$('dmsg').textContent=`정답! 화살 ${GAIN}개를 받았어요. 적을 조준해서 쏘세요!`;
     D.lock=true;setTimeout(()=>{D.lock=false;if(!D.over)askQ()},450)}
-  else{sfx('bad');D.wrong++;btn.classList.add('wrong');btn.disabled=true;$('dmsg').textContent='앗! 틀렸어요. 적이 빠르게 다가와요!';
-    const f=D.foes.slice().sort((a,b)=>a.x-b.x)[0];if(f)f.x=Math.max(14,f.x-12);
-    $('dq').classList.remove('no');void $('dq').offsetWidth;$('dq').classList.add('no')}
+  else{sfx('bad');D.wrong++;btn.classList.add('wrong');const q=DQ[D.round][D.qs[D.qi%D.qs.length]];
+    document.querySelectorAll('.dopt').forEach(b=>{b.disabled=true;if(b.textContent===q[1])b.classList.add('right')});
+    $('dmsg').textContent=`앗! 정답은 '${q[1]}'이에요. 적이 빠르게 다가와요!`;
+    const f=D.foes.slice().sort((a,b)=>a.x-b.x)[0];if(f)f.x=Math.max(14,f.x-10);
+    $('dq').classList.remove('no');void $('dq').offsetWidth;$('dq').classList.add('no');
+    D.qi++;D.lock=true;setTimeout(()=>{D.lock=false;if(!D.over)askQ()},1100)}
 }
 function loseRound(){D.over=true;cancelAnimationFrame(D.raf);
   popup('성이 무너졌어요!',`목숨 ${MAXHP}개를 모두 잃었어요. 문제를 빨리 맞혀 화살을 모으고, 잘 조준해서 다시 막아 봐요!`,[[`${RD[D.round].name} 다시`,'btn',startRound]])}
