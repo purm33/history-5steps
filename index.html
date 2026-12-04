@@ -383,7 +383,7 @@ const DQ=[
   ['나당 전쟁에서 신라가 이긴 두 싸움은?','매소성·기벌포','황산벌·평양성','대야성·사비성']]
 ];
 const RD=[{name:'매소성 전투',sub:'육지에서 당나라 20만 대군을 막아라!',cls:'land',foe:'唐'},{name:'기벌포 전투',sub:'바다로 쳐들어온 당나라 수군을 막아라!',cls:'sea',foe:'唐'}];
-const GOAL=5,MAXHP=3,CROSS=30000,GAIN=2,MAXON=3;
+const GOAL=5,MAXHP=3,CROSS=30000,GAIN=1,MAXON=3;
 let D=null;
 function newDefend(){if(D&&D.raf)cancelAnimationFrame(D.raf);D={round:0,wrong:0,t0:Date.now(),raf:0};rec({stage:'3단계 중'});startRound()}
 function startRound(){
@@ -421,8 +421,8 @@ function tickD(t){
   if(!$('defend').hidden&&!$('win').classList.contains('show')){
     $('dtm').textContent=Math.floor((Date.now()-D.t0)/1000);
     D.nextSpawn-=dt;
-    if(D.foes.length<MAXON&&(D.nextSpawn<=0||!D.foes.length)){const el=document.createElement('div');el.className='foe';el.innerHTML=`<span>${RD[D.round].foe}</span>`;$('foes').appendChild(el);D.foes.push({x:100,el,lane:D.spawned%3});D.spawned++;D.nextSpawn=5200}
-    for(const f of D.foes){f.x-=dt/CROSS*86;f.el.style.left=f.x+'%';f.el.style.top=(16+f.lane*26)+'%'}
+    if(D.foes.length<MAXON&&(D.nextSpawn<=0||!D.foes.length)){const el=document.createElement('div');el.className='foe';el.innerHTML=`<span>${RD[D.round].foe}</span>`;$('foes').appendChild(el);D.foes.push({x:100,el,base:22+(D.spawned%3)*20+Math.random()*8,amp:8+Math.random()*8,ph:Math.random()*6.3,w:.0016+Math.random()*.0014});D.spawned++;D.nextSpawn=5200}
+    for(const f of D.foes){f.x-=dt/CROSS*86;f.ph+=dt*f.w;f.el.style.left=f.x+'%';f.el.style.top=Math.max(4,Math.min(74,f.base+Math.sin(f.ph)*f.amp))+'%'}
     const hit=D.foes.filter(f=>f.x<=13);
     for(const f of hit){D.foes.splice(D.foes.indexOf(f),1);f.el.remove();D.hp--;$('dmsg').textContent='적이 성에 닿았어요! 목숨이 하나 줄었어요.';sfx('bad');$('field').classList.remove('hit');void $('field').offsetWidth;$('field').classList.add('hit');drawHP()}
     // 화살
