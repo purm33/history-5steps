@@ -194,6 +194,22 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .dopt{min-height:60px;border-radius:14px;border:3px solid var(--line);background:var(--panel);color:var(--ink);font:clamp(17px,2.2vw,22px) "Black Han Sans",sans-serif;cursor:pointer;padding:6px}
 .dopt:hover{border-color:var(--gold)}.dopt.right{background:var(--jade);color:#fff;border-color:var(--jade)}.dopt.wrong{background:#e02424;color:#fff;border-color:#e02424;opacity:.6}
 @media(max-width:600px){.dopts{grid-template-columns:1fr}}
+.bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:620px;margin:16px auto 0;padding:12px;border-radius:20px;background:var(--panel);border:2px solid var(--line)}
+.bc{aspect-ratio:1;position:relative;border-radius:14px;border:3px solid var(--line);border-bottom-width:6px;background:var(--card);color:var(--ink);font:clamp(15px,2.6vw,24px)/1.2 "Black Han Sans",sans-serif;padding:4px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;word-break:keep-all}
+.bc:disabled{cursor:default}.bc.open:hover{border-color:var(--gold);transform:translateY(-2px)}
+.bc.o{background:var(--jade);color:#fff;border-color:#1f5a4d}
+.bc.o::after{content:"";position:absolute;inset:10%;border:5px solid rgba(255,255,255,.8);border-radius:50%}
+.bc.x{background:light-dark(#ddd5d0,#3a3030);color:light-dark(#9a8f8a,#8a7f7a);text-decoration:line-through}
+.bc.x::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(48px,9vw,88px);color:rgba(179,38,30,.5)}
+.bc.line{box-shadow:0 0 0 4px var(--gold);background:#d9a21b;color:#2b1a00;border-color:#8a6200}
+.bc.line::after{border-color:rgba(255,255,255,.9)}
+.dq small{display:block;font:16px "Black Han Sans",sans-serif;color:var(--red);margin-bottom:4px}
+.tq p{font-size:clamp(26px,3.8vw,40px)}
+.bans{font:clamp(24px,3vw,34px) "Black Han Sans",sans-serif;color:var(--jade);margin-top:6px}
+.bchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:820px;margin:18px auto 0}
+.bchips span{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700}
+.bingofx{position:fixed;inset:0;z-index:20;pointer-events:none;display:flex;align-items:center;justify-content:center}
+.bingofx b{font:clamp(54px,10vw,110px) "Black Han Sans",sans-serif;font-weight:400;color:#2b1a00;background:#ffc928;padding:10px 36px;border-radius:24px;border:6px solid #9e1f1f;box-shadow:0 10px 0 #8a6200;transform:rotate(-4deg)}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @keyframes pop{from{transform:scale(.6) rotate(-8deg);opacity:0}to{transform:rotate(-4deg)}}
 .stamp{animation:pop .4s ease-out}
@@ -210,7 +226,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   </div>
   <div class="tabs" role="tablist">
     <button role="tab" id="tStory" aria-selected="true">이야기 읽기</button>
-    <button role="tab" id="tGame" aria-selected="false">순서 맞추기</button>
+    <button role="tab" id="tGame" aria-selected="false">도전하기</button>
   </div>
 </header>
 <main>
@@ -218,6 +234,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <section id="game" hidden></section>
   <section id="match" hidden></section>
   <section id="defend" hidden></section>
+  <section id="bingo" hidden></section>
   <section id="think" hidden></section>
   <section id="rec" hidden></section>
 </main>
@@ -269,7 +286,7 @@ function drawStory(){
    <div class="dots">${EV.map((_,i)=>`<button data-i="${i}" class="${i===cur?'on':''}" aria-label="${i+1}장">${i+1}</button>`).join('')}</div>
    <button class="btn" id="next">${cur<7?'다음 장 ▶':'순서 맞추기 도전!'}</button></div>`;
   $('prev').onclick=()=>{cur--;drawStory()};
-  $('next').onclick=()=>{if(cur<7){cur++;drawStory()}else show('game')};
+  $('next').onclick=()=>{if(cur<7){cur++;drawStory()}else goStage()};
   document.querySelectorAll('.dots button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;drawStory()});
 }
 // 기록 (파이어베이스)
@@ -279,7 +296,7 @@ let db=null;
 try{if(window.firebase&&!DB_URL.startsWith('__'))db=firebase.initializeApp({databaseURL:DB_URL}).database()}catch(e){console.error(e)}
 let me=null;try{me=sessionStorage.getItem('silla-me')}catch(e){}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function forget(){me=null;try{sessionStorage.removeItem('silla-me')}catch(e){};clearInterval(timer);timer=null;watch();show('game');login()}
+function forget(){me=null;stageView=null;try{sessionStorage.removeItem('silla-me')}catch(e){};clearInterval(timer);timer=null;watch();show('game');login()}
 let seen=false,wref=null;
 function watch(){if(wref){wref.off();wref=null}seen=false;if(!db||!me||TEACHER)return;
   wref=db.ref('silla/'+me);wref.on('value',sn=>{if(sn.exists())seen=true;else if(seen)forget()})}
@@ -289,8 +306,23 @@ function login(){
   $('game').innerHTML=`<div class="login"><h2>몇 번인가요?</h2><p>내 번호를 입력하고 도전을 시작하세요.<br>이름은 쓰지 않아요.</p>
    <form id="lf"><input id="num" type="number" inputmode="numeric" min="1" max="99" placeholder="번호" required aria-label="번호"><br><button class="btn" type="submit">도전 시작!</button></form></div>`;
   $('lf').onsubmit=e=>{e.preventDefault();const n=parseInt($('num').value,10);if(!(n>=1&&n<=99))return;
-    me=String(n);try{sessionStorage.setItem('silla-me',me)}catch(e){};$('game').innerHTML='';watch();newGame()};
+    me=String(n);try{sessionStorage.setItem('silla-me',me)}catch(e){};$('game').innerHTML='';watch();goStage()};
 }
+// 한 번만 도전: 기록에 남은 단계로 이어 가기
+let stageView=null;
+function goStage(){
+  if(TEACHER){show('game');return}
+  if(stageView){show(stageView);return}
+  if(!me){show('game');login();return}
+  if(!db){show('game');return}
+  db.ref('silla/'+me).once('value').then(sn=>resume(sn.val())).catch(e=>{console.error(e);show('game')})}
+function resume(r){
+  const st=r&&r.stage||'';
+  const to={'2단계 중':'match','3단계 중':'defend','4단계 중':'bingo','5단계 중':'think'}[st];
+  if(to){show(to,true);return}
+  if(st==='생각 쓰기 중'||st==='완료'){show('think',true);bins=[[],[]];TH.forEach((c,i)=>bins[c[1]].push(i));
+    if(st==='완료'&&r.opinion)showBoard(r.opinion);else showSum();return}
+  show('game')}
 // 게임
 let peek=1,playing=false,pool=[],slots=[],tries=0,t0=0,timer=null,showYear=false,checked=false;
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
@@ -322,7 +354,7 @@ function check(){
   if(ok===8){clearInterval(timer);timer=null;const sec=Math.floor((Date.now()-t0)/1000);
     rec({stage:'2단계 중',s1:{sec,tries}});
     popup('1단계 성공!',`${sec}초 만에, 확인 ${tries}번으로 통일의 순서를 맞췄어요! 이제 인물·장소와 사건의 짝을 찾아볼까요?`,
-      [['2단계 짝맞추기 도전!','btn',()=>show('match',true)],['1단계 다시','btn alt',newGame]]);}
+      [['2단계 짝맞추기 도전!','btn',()=>show('match',true)]]);}
   else $('msg').textContent=`${ok}개 정답! ✕ 표시된 칸을 눌러 빼고 다시 넣어 보세요.`;
 }
 function popup(h,txt,btns){
@@ -341,8 +373,8 @@ function newMatch(){
    <p class="how">카드를 두 장씩 뒤집어 <b style="color:var(--red)">인물·장소</b> 카드와 알맞은 <b style="color:#a8741a">사건</b> 카드를 짝지어 보세요.</p>
    <div class="mgrid" id="mgrid"></div>
    <div class="msg" id="mmsg"></div>
-   <div class="actions"><button class="btn alt" id="mback">1단계로</button></div>`;
-  $('mback').onclick=()=>show('game');
+   ${TEACHER?'<div class="actions"><button class="btn alt" id="mback">1단계로</button></div>':''}`;
+  if($('mback'))$('mback').onclick=()=>show('game');
   drawMatch();
 }
 function drawMatch(){
@@ -362,7 +394,7 @@ function flip(i){
     if(done.size===8){clearInterval(mtimer);mtimer=null;const sec=Math.floor((Date.now()-mt0)/1000);
       rec({stage:'3단계 중',s2:{sec,flips}});
       popup('2단계 성공!',`${sec}초 동안 ${flips}번 뒤집어서 8쌍을 모두 찾았어요! 이제 3단계에서 당나라 군대를 막으러 가요!`,
-        [['3단계 나당 전쟁 방어전','btn',()=>show('defend',true)],['짝맞추기 다시','btn alt',newMatch]])}}
+        [['3단계 나당 전쟁 방어전','btn',()=>show('defend',true)]])}}
   else{lock=true;$('mmsg').textContent='짝이 아니에요. 잘 기억해 두세요!';setTimeout(()=>{open=[];lock=false;drawMatch()},1000)}
 }
 function peekUI(){if(location.hash==='#teacher')return;const b=$('toStory');if(b){b.disabled=!peek;b.textContent=peek?'이야기 다시 보기 (1번)':'이야기 다시 보기 끝'}
@@ -493,8 +525,79 @@ function winRound(){D.over=true;cancelAnimationFrame(D.raf);
   if(D.round===0){popup('매소성 승리!',`육지에서 당나라 대군을 물리쳤어요! 이제 바다로 쳐들어온 수군을 막으러 가요.`,[['기벌포로 출동!','btn',()=>{D.round=1;startRound()}]]);return}
   const sec=Math.floor((Date.now()-D.t0)/1000);rec({stage:'4단계 중',s3:{sec,wrong:D.wrong}});
   popup('나당 전쟁 승리!',`${sec}초 동안 싸워 당나라를 한반도에서 몰아냈어요! (틀린 답 ${D.wrong}번) 676년, 드디어 삼국통일이 완성되었어요.`,
-    [['4단계 빛과 그림자','btn',()=>show('think',true)],['3단계 다시','btn alt',newDefend]])}
-// 4단계 빛과 그림자
+    [['4단계 삼국통일 빙고','btn',()=>show('bingo',true)]])}
+// 4단계 삼국통일 빙고 (교사가 문제, 학생이 칸 고르기)
+const BQ=[['진흥왕','백제와 힘을 합쳐 고구려를 몰아낸 뒤, 한강 유역을 모두 차지한 신라의 왕은?'],
+ ['한강','세 나라가 모두 탐낸, 넓은 들판과 바다로 나가는 길이 있는 강은?'],
+ ['김춘추','당 태종과 동맹을 맺고, 뒤에 태종 무열왕이 된 사람은?'],
+ ['연개소문','도움을 청하러 온 김춘추를 가두어 버린 고구려의 권력자는?'],
+ ['대야성','642년, 백제 의자왕에게 빼앗긴 신라의 성은?'],
+ ['나당 동맹','648년, 신라와 당나라가 함께 백제와 고구려를 치자고 맺은 약속은?'],
+ ['김유신','5만 군사를 이끌고 백제로 쳐들어간 신라 장군은?'],
+ ['계백','5천 결사대로 신라군에 맞선 백제 장군은?'],
+ ['관창','황산벌에서 홀로 적진에 뛰어든 어린 화랑은?'],
+ ['황산벌','계백과 김유신의 군대가 맞서 싸운 곳은?'],
+ ['사비성','660년, 신라와 당나라군에게 무너진 백제의 수도는?'],
+ ['평양성','668년, 이곳이 무너지면서 고구려가 멸망했어요. 이곳은?'],
+ ['문무왕','고구려·백제의 남은 사람들과 힘을 모아 나당 전쟁을 이끈 신라의 왕은?'],
+ ['매소성','육지에서 당나라 20만 대군을 크게 물리친 곳은?'],
+ ['기벌포','금강 하구에서 신라 수군이 당나라 수군을 물리친 곳은?'],
+ ['676년','신라가 당나라를 몰아내고 삼국통일을 완성한 해는?']];
+const BL=[[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[0,4,8,12],[1,5,9,13],[2,6,10,14],[3,7,11,15],[0,5,10,15],[3,6,9,12]];
+let B=null,bst=null,bOff=null,bReady=false,bSaved=null,drawBingoT=()=>{};
+function bingoListen(){if(bOff||!db)return;const ref=db.ref('silla/_bingo'),f=sn=>{const prev=bst;bst=sn.val();onBState(prev)};ref.on('value',f,e=>console.error(e));bOff=()=>ref.off('value',f)}
+const bLines=()=>B?BL.filter(l=>l.every(i=>B.mk[i]==='o')):[];
+function freshB(id){return{id:id||0,lay:shuffle([...BQ.keys()]),mk:'.'.repeat(16),last:-1,lr:'',ok:0,bingo:0}}
+function syncB(){if(!bst){if(!B)B=freshB(0);return}
+  if(B&&B.id===bst.id)return;
+  if(bSaved&&bSaved.id===bst.id&&Array.isArray(bSaved.lay)&&bSaved.lay.length===16){B=Object.assign(freshB(bst.id),bSaved);bSaved=null;return}
+  if(B&&!B.id&&!B.mk.includes('o')&&!B.mk.includes('x')){B.id=bst.id;return}
+  B=freshB(bst.id)}
+function onBState(prev){
+  if(TEACHER){if(!$('bingo').hidden)drawBingoT();return}
+  if(!bReady)return;
+  const wasLive=B&&B.id&&prev&&!prev.end&&prev.id===B.id;
+  syncB();
+  if(bst&&bst.q!=null&&(!prev||prev.n!==bst.n)&&!$('bingo').hidden)sfx('ok');
+  drawBingo();
+  if(wasLive&&bst&&bst.end&&bst.id===B.id&&!$('bingo').hidden){const n=bLines().length;
+    popup('빙고 끝!',`${n}줄 빙고, 정답 ${B.ok}개! 이제 마지막 5단계에서 삼국통일의 빛과 그림자를 생각해 봐요.`,[['5단계 빛과 그림자','btn',finishBingo]])}}
+function newBingo(){
+  bReady=false;B=null;
+  $('bingo').innerHTML=`<div class="bar"><h2>4단계 · 삼국통일 빙고</h2><div class="stat">${me?`<span class="pill me">${me}번</span>`:''}<span class="pill">빙고 <b id="bbn">0</b>줄</span><span class="pill">정답 <b id="bok">0</b>개</span></div></div>
+   <p class="how">선생님이 문제를 내면 알맞은 답 칸을 <b>딱 한 번</b> 누르세요. 맞히면 ○! 틀리면 그 칸은 ✕가 되어 빙고에 쓸 수 없어요. 가로·세로·대각선 한 줄을 ○로 채우면 빙고!</p>
+   <div class="dq" id="bq"><p>빙고판을 준비하고 있어요…</p></div>
+   <div class="bgrid" id="bgrid"></div><div class="msg" id="bmsg"></div><div class="actions" id="bact"></div>`;
+  if(!db){B=freshB(0);bReady=true;drawBingo();return}
+  bingoListen();
+  db.ref('silla/'+me+'/b4').once('value').then(sn=>{bSaved=sn.val()}).catch(e=>console.error(e)).finally(()=>{bReady=true;syncB();drawBingo()});
+}
+function drawBingo(){
+  if(!$('bgrid')||!B)return;
+  const live=bst&&!bst.end&&bst.id===B.id,hasQ=live&&bst.q!=null,open=hasQ&&B.last!==bst.n,lines=bLines(),onLine=new Set(lines.flat());
+  $('bq').innerHTML=!db?'<p>선생님 화면과 연결되지 않았어요.</p>':!bst?'<p>선생님이 빙고를 시작하면 문제가 나와요. 잠시 기다려요!</p>':bst.end?`<p>빙고가 끝났어요! ${lines.length}줄 빙고</p>`:!hasQ?'<p>곧 선생님이 첫 문제를 낼 거예요. 내 빙고판을 살펴보세요!</p>':`<small>문제 ${bst.n}</small><p>${BQ[bst.q][1]}</p>${open?'':'<p class="how">답을 골랐어요. 다음 문제를 기다려요.</p>'}`;
+  $('bgrid').innerHTML=B.lay.map((a,i)=>{const m=B.mk[i],cls=(m==='o'?'o':m==='x'?'x':open?'open':'')+(onLine.has(i)?' line':'');
+    return `<button class="bc ${cls}" data-i="${i}" ${open&&m==='.'?'':'disabled'} aria-label="${BQ[a][0]}${m==='o'?' 정답':m==='x'?' 사용 못 함':''}">${BQ[a][0]}</button>`}).join('');
+  document.querySelectorAll('.bc.open').forEach(b=>b.onclick=()=>pickB(+b.dataset.i));
+  $('bbn').textContent=lines.length;$('bok').textContent=B.ok;
+  $('bact').innerHTML=!db||(bst&&bst.end)?'<button class="btn" id="bGo">5단계 빛과 그림자로</button>':'';
+  if($('bGo'))$('bGo').onclick=finishBingo;
+}
+function pickB(i){
+  if(!bst||bst.end||bst.q==null||bst.id!==B.id||B.last===bst.n||B.mk[i]!=='.')return;
+  const before=bLines().length,ok=B.lay[i]===bst.q,mk=B.mk.split('');mk[i]=ok?'o':'x';
+  Object.assign(B,{mk:mk.join(''),last:bst.n,lr:ok?'o':'x'});if(ok)B.ok++;
+  const after=bLines().length;B.bingo=after;
+  rec({b4:{id:B.id,lay:B.lay,mk:B.mk,last:B.last,lr:B.lr,ok:B.ok,bingo:B.bingo}});
+  drawBingo();
+  const cell=document.querySelector(`.bc[data-i="${i}"]`);
+  if(ok){sfx('ok');$('bmsg').textContent=`정답! '${BQ[bst.q][0]}' 칸에 ○를 받았어요.`;
+    if(after>before){boom(cell);const w=document.createElement('div');w.className='bingofx';w.innerHTML=`<b>${after}줄 빙고!</b>`;document.body.appendChild(w);
+      w.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)',offset:.2},{opacity:1,offset:.75},{opacity:0}],{duration:1500}).onfinish=()=>w.remove()}}
+  else{sfx('bad');$('bmsg').textContent=`앗! 정답은 '${BQ[bst.q][0]}'이었어요. 고른 칸은 이제 빙고에 쓸 수 없어요.`}
+}
+function finishBingo(){rec({stage:'5단계 중',s4:{bingo:bLines().length,ok:B?B.ok:0}});show('think',true)}
+// 5단계 빛과 그림자
 const TH=[
  ['당나라 군대를 한반도에서 몰아냈어요.',1,'나당 전쟁에서 이겨 우리 땅을 스스로 지켜 냈어요.'],
  ['세 나라 사람들이 처음으로 한 나라에서 살게 되었어요.',1,'오랫동안 나뉘어 있던 사람들이 하나로 모였어요.'],
@@ -510,7 +613,7 @@ const MOON='<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M27 33A14 14 0 
 function newThink(){
   tq=shuffle([...TH.keys()]);tk=0;tlock=false;bins=[[],[]];ang=0;
   $('think').innerHTML=`<div class="sky">
-   <div class="bar"><h2>4단계 · 통일의 빛과 그림자</h2><div class="stat"><span class="pill">남은 카드 <b id="tleft">${TH.length}</b>장</span></div></div>
+   <div class="bar"><h2>5단계 · 통일의 빛과 그림자</h2><div class="stat"><span class="pill">남은 카드 <b id="tleft">${TH.length}</b>장</span></div></div>
    <p class="how">이 일은 삼국통일의 <b class="lt">잘한 점</b>일까요, <b class="dk">아쉬운 점</b>일까요? 골라서 저울에 올려 보세요!</p>
    <div class="tcard" id="tcard"></div>
    <svg class="scale" id="scale" viewBox="0 0 600 250" aria-label="빛과 그림자 저울"></svg>
@@ -567,8 +670,8 @@ function showBoard(mine){
    <p class="wq">제출 완료! 삼국통일 박사가 되었어요. 친구들은 어떻게 생각했는지 읽어 보세요.</p>
    <div class="tally" id="tally"></div>
    <div class="ops" id="board"></div>
-   <div class="actions"><button class="btn alt" id="again3">처음부터 다시</button></div></div></div>`;
-  $('again3').onclick=()=>{if(boardOff)boardOff();newGame();show('game')};
+   ${TEACHER?'<div class="actions"><button class="btn alt" id="again3">처음부터 다시</button></div>':''}</div></div>`;
+  if($('again3'))$('again3').onclick=()=>{if(boardOff)boardOff();newGame();show('game')};
   const draw=all=>{const list=Object.entries(all||{}).filter(([k,r])=>r&&r.opinion&&r.opinion.text).sort((a,b)=>(b[1].at||0)-(a[1].at||0));
     if(!db||TEACHER?!list.length:!list.some(([k])=>k===me))list.unshift([me||'me',{opinion:mine}]);
     const n1=list.filter(([,r])=>r.opinion.side==='빛').length,n0=list.length-n1,p=list.length?Math.round(n1/list.length*100):50;
@@ -607,28 +710,30 @@ function sortCard(b){
 function show(v,fresh){
   if(v==='rec'&&window.drawRec)setTimeout(drawRec);
   if(v==='story'&&playing&&location.hash!=='#teacher'&&$('story').hidden){if(!peek)return;peek--;peekUI()}
-  for(const s of ['story','game','match','defend','think','rec'])$(s).hidden=v!==s;
+  if(!TEACHER&&['game','match','defend','bingo','think'].includes(v)&&me)stageView=v;
+  for(const s of ['story','game','match','defend','bingo','think','rec'])$(s).hidden=v!==s;
   $('tStory').setAttribute('aria-selected',v==='story');
-  if($('tMatch')){$('tGame').setAttribute('aria-selected',v==='game');$('tMatch').setAttribute('aria-selected',v==='match');$('tDef').setAttribute('aria-selected',v==='defend');$('tThink').setAttribute('aria-selected',v==='think');$('tRec').setAttribute('aria-selected',v==='rec')}
+  if($('tMatch')){$('tGame').setAttribute('aria-selected',v==='game');$('tMatch').setAttribute('aria-selected',v==='match');$('tDef').setAttribute('aria-selected',v==='defend');$('tBingo').setAttribute('aria-selected',v==='bingo');$('tThink').setAttribute('aria-selected',v==='think');$('tRec').setAttribute('aria-selected',v==='rec')}
   else $('tGame').setAttribute('aria-selected',v!=='story');
   if(v==='game'&&!$('board'))newGame();
   if(v==='match'&&(fresh||!$('mgrid')))newMatch();
   if(v==='defend'&&(fresh||!$('field')))newDefend();
+  if(v==='bingo'){if(TEACHER)drawBingoT();else if(fresh||!$('bgrid'))newBingo()}
   if(v==='think'&&(fresh||!$('tcard')))newThink();
   scrollTo({top:0,behavior:'smooth'});
 }
-$('tStory').onclick=()=>show('story');$('tGame').onclick=()=>show('game');
+$('tStory').onclick=()=>show('story');$('tGame').onclick=()=>TEACHER?show('game'):goStage();
 if(location.hash==='#teacher'){
   const tb=document.querySelector('.tabs');
-  tb.insertAdjacentHTML('beforeend','<button role="tab" id="tMatch" aria-selected="false">2단계</button><button role="tab" id="tDef" aria-selected="false">3단계</button><button role="tab" id="tThink" aria-selected="false">4단계</button><button role="tab" id="tRec" aria-selected="false">학생 기록</button>');
+  tb.insertAdjacentHTML('beforeend','<button role="tab" id="tMatch" aria-selected="false">2단계</button><button role="tab" id="tDef" aria-selected="false">3단계</button><button role="tab" id="tBingo" aria-selected="false">4단계</button><button role="tab" id="tThink" aria-selected="false">5단계</button><button role="tab" id="tRec" aria-selected="false">학생 기록</button>');
   $('tRec').onclick=()=>show('rec');
   let rows={},armed=false;
   const drawRec=()=>{const list=Object.values(rows||{}).filter(r=>r&&r.num).sort((a,b)=>a.num-b.num);
     const done=list.filter(r=>r.stage==='완료').length;
     $('rec').innerHTML=`<div class="bar"><h2>학생 기록</h2><div class="stat"><span class="pill">참여 <b>${list.length}</b>명</span><span class="pill">완료 <b>${done}</b>명</span></div></div>
      ${db?'':'<p class="msg">기록 저장소에 연결되지 않았어요. GitHub 주소에서 열어 주세요.</p>'}
-     <div class="scroll"><table class="rk"><thead><tr><th>번호</th><th>1단계 시간</th><th>1단계 확인</th><th>2단계 시간</th><th>2단계 뒤집기</th><th>3단계 시간</th><th>3단계 틀림</th><th>지금</th><th>지우기</th></tr></thead><tbody>
-     ${list.map(r=>`<tr><td class="num">${Number(r.num)}번</td><td>${r.s1?Number(r.s1.sec)+'초':'-'}</td><td>${r.s1?Number(r.s1.tries)+'번':'-'}</td><td>${r.s2?Number(r.s2.sec)+'초':'-'}</td><td>${r.s2?Number(r.s2.flips)+'번':'-'}</td><td>${r.s3?Number(r.s3.sec)+'초':'-'}</td><td>${r.s3?Number(r.s3.wrong)+'번':'-'}</td><td class="${r.stage==='완료'?'tot':''}">${String(r.stage||'').replace(/[<>&]/g,'')}</td><td><button class="del" data-n="${Number(r.num)}">지우기</button></td></tr>`).join('')||'<tr><td colspan="9">아직 들어온 학생이 없어요.</td></tr>'}
+     <div class="scroll"><table class="rk"><thead><tr><th>번호</th><th>1단계 시간</th><th>1단계 확인</th><th>2단계 시간</th><th>2단계 뒤집기</th><th>3단계 시간</th><th>3단계 틀림</th><th>4단계 빙고</th><th>지금</th><th>지우기</th></tr></thead><tbody>
+     ${list.map(r=>`<tr><td class="num">${Number(r.num)}번</td><td>${r.s1?Number(r.s1.sec)+'초':'-'}</td><td>${r.s1?Number(r.s1.tries)+'번':'-'}</td><td>${r.s2?Number(r.s2.sec)+'초':'-'}</td><td>${r.s2?Number(r.s2.flips)+'번':'-'}</td><td>${r.s3?Number(r.s3.sec)+'초':'-'}</td><td>${r.s3?Number(r.s3.wrong)+'번':'-'}</td><td>${r.s4?Number(r.s4.bingo)+'줄 · 정답 '+Number(r.s4.ok):r.b4?Number(r.b4.bingo||0)+'줄 (진행 중)':'-'}</td><td class="${r.stage==='완료'?'tot':''}">${String(r.stage||'').replace(/[<>&]/g,'')}</td><td><button class="del" data-n="${Number(r.num)}">지우기</button></td></tr>`).join('')||'<tr><td colspan="10">아직 들어온 학생이 없어요.</td></tr>'}
      </tbody></table></div>
      <h3 class="oph">학생 생각</h3>
      <div class="ops">${list.filter(r=>r.opinion&&r.opinion.text).map(r=>`<div class="op ${r.opinion.side==='빛'?'osun':'omoon'}"><b>${Number(r.num)}번 · ${r.opinion.side==='빛'?'빛이 더 커요':'그림자가 더 커요'}</b><p>${esc(r.opinion.text)}</p></div>`).join('')||'<p class="note">아직 제출한 생각이 없어요.</p>'}</div>
@@ -639,11 +744,29 @@ if(location.hash==='#teacher'){
       b.disabled=true;db&&db.ref('silla/'+b.dataset.n).remove()});
     $('clr').onclick=()=>{if(!armed){armed=true;$('clr').textContent='정말 지울까요? 한 번 더 누르세요';setTimeout(()=>{armed=false;$('clr')&&($('clr').textContent='기록 모두 지우기')},4000);return}
       armed=false;db&&db.ref('silla').remove()}};
-  if(db)db.ref('silla').on('value',sn=>{rows=sn.val()||{};if(!$('rec').hidden)drawRec()},e=>console.error(e));
+  if(db)db.ref('silla').on('value',sn=>{rows=sn.val()||{};if(!$('rec').hidden)drawRec();if(!$('bingo').hidden)drawBingoT()},e=>console.error(e));
+  let ansOn=false,bArm='';
+  drawBingoT=()=>{bingoListen();const st=bst,asked=st&&st.asked||[],live=st&&!st.end,hasQ=live&&st.q!=null;
+    const list=st?Object.values(rows||{}).filter(r=>r&&r.num&&r.b4&&r.b4.id===st.id):[];
+    const ans=hasQ?list.filter(r=>r.b4.last===st.n):[],right=ans.filter(r=>r.b4.lr==='o').length,bg=list.filter(r=>r.b4.bingo>0).length;
+    $('bingo').innerHTML=`<div class="bar"><h2>4단계 · 삼국통일 빙고 (문제 내기)</h2><div class="stat"><span class="pill">문제 <b>${st?st.n||0:0}</b> / ${BQ.length}</span><span class="pill">답한 학생 <b>${ans.length}</b>명</span><span class="pill">맞힌 학생 <b>${right}</b>명</span><span class="pill">빙고 달성 <b>${bg}</b>명</span></div></div>
+     ${db?'':'<p class="msg">기록 저장소에 연결되지 않았어요. GitHub 주소에서 열어 주세요.</p>'}
+     <div class="dq tq">${!st?'<p>아직 빙고를 시작하지 않았어요.</p><p class="how">학생들이 4단계에 들어오면 <b>빙고 시작</b>을 누르세요. 문제는 화면에 크게 나오고, 학생 화면에도 같이 나와요.</p>':st.end?`<p>빙고가 끝났어요!</p><p class="how">학생들 화면에 결과와 5단계로 가는 버튼이 나왔어요.</p>`:!hasQ?'<p>빙고판 준비 완료!</p><p class="how"><b>첫 문제 내기</b>를 누르세요.</p>':`<small>문제 ${st.n}</small><p>${BQ[st.q][1]}</p>${ansOn?`<div class="bans">정답 · ${BQ[st.q][0]}</div>`:''}`}</div>
+     <div class="actions">${!st||st.end?'<button class="btn" id="bStart">빙고 시작</button>':`<button class="btn gold" id="bNext" ${asked.length>=BQ.length?'disabled':''}>${hasQ?'다음 문제':'첫 문제 내기'}</button>${hasQ?`<button class="btn alt" id="bShow">${ansOn?'정답 숨기기':'정답 보기'}</button>`:''}<button class="btn danger" id="bEnd">${bArm==='end'?'정말 끝낼까요? 한 번 더':'빙고 끝내기'}</button><button class="btn alt" id="bNew">${bArm==='new'?'새 판으로? 한 번 더':'새 빙고판'}</button>`}</div>
+     ${asked.length?`<div class="bchips">${asked.map((q,i)=>`<span>${i+1}. ${BQ[q][0]}</span>`).join('')}</div>`:''}
+     <p class="note">학생은 문제마다 한 칸만 누를 수 있어요. 맞히면 ○, 틀리면 그 칸은 ✕가 되어 빙고에 쓸 수 없어요. 16문제를 다 내기 전에 끝내도 돼요.</p>`;
+    const ref=db&&db.ref('silla/_bingo');
+    const start=()=>{ansOn=false;bArm='';ref&&ref.set({id:Date.now(),n:0,end:false})};
+    const arm=(k,f)=>{if(bArm!==k){bArm=k;drawBingoT();setTimeout(()=>{if(bArm===k){bArm='';drawBingoT()}},3500);return}bArm='';f()};
+    if($('bStart'))$('bStart').onclick=start;
+    if($('bNext'))$('bNext').onclick=()=>{const rest=BQ.map((_,i)=>i).filter(i=>!asked.includes(i));if(!rest.length||!ref)return;const q=rest[Math.floor(Math.random()*rest.length)];ansOn=false;ref.update({q,n:(st.n||0)+1,asked:[...asked,q]})};
+    if($('bShow'))$('bShow').onclick=()=>{ansOn=!ansOn;drawBingoT()};
+    if($('bEnd'))$('bEnd').onclick=()=>arm('end',()=>ref&&ref.update({end:true}));
+    if($('bNew'))$('bNew').onclick=()=>arm('new',start)};
   window.drawRec=drawRec;show('rec');
   $('tGame').textContent='1단계';$('tStory').textContent='이야기';
-  $('tMatch').onclick=()=>show('match',true);$('tThink').onclick=()=>show('think',true);$('tDef').onclick=()=>show('defend',true);
-  document.querySelector('header p').textContent='교사용 화면 · 1~4단계를 바로 골라 미리 볼 수 있어요';
+  $('tMatch').onclick=()=>show('match',true);$('tBingo').onclick=()=>show('bingo');$('tThink').onclick=()=>show('think',true);$('tDef').onclick=()=>show('defend',true);
+  document.querySelector('header p').textContent='교사용 화면 · 1~5단계를 바로 골라 볼 수 있어요 · 4단계에서 빙고 문제를 내요';
 }
 drawStory();
 }
