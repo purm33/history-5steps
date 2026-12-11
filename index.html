@@ -341,12 +341,12 @@ function drawStory(){
   document.querySelectorAll('.dots button').forEach(b=>b.onclick=()=>{cur=+b.dataset.i;drawStory()});
 }
 // 기록 (파이어베이스)
-const DB_URL='https://silla-unification-default-rtdb.asia-southeast1.firebasedatabase.app';
+const DB_URL='https://vibe-ba579-default-rtdb.asia-southeast1.firebasedatabase.app';
 const TEACHER=location.hash==='#teacher';
 let db=null;
 try{if(window.firebase&&!DB_URL.startsWith('__'))db=firebase.initializeApp({databaseURL:DB_URL}).database()}catch(e){console.error(e)}
 let me=null,room=null;try{me=sessionStorage.getItem('hist-me');room=sessionStorage.getItem('hist-room')}catch(e){}
-const RP=()=>'rooms/'+room;
+const RP=()=>'sillaRooms/'+room;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function forget(){me=null;stageView=null;try{sessionStorage.removeItem('hist-me')}catch(e){};clearInterval(timer);timer=null;watch();show('game');login()}
 let seen=false,wref=null;
@@ -784,7 +784,7 @@ function studentEnter(msg){
 function joinRoom(c){
   if(!db){$('rmsg')&&($('rmsg').textContent='저장소에 연결되지 않았어요. 인터넷 연결을 확인해 주세요.');return}
   $('rmsg')&&($('rmsg').textContent='방을 찾고 있어요…');
-  db.ref('rooms/'+c+'/unit').once('value').then(sn=>{const id=sn.val();
+  db.ref('sillaRooms/'+c+'/unit').once('value').then(sn=>{const id=sn.val();
     if(!id||!UNITS[id]){try{sessionStorage.removeItem('hist-room')}catch(e){};studentEnter('그런 방이 없어요. 번호를 다시 확인해 주세요.');return}
     if(room&&room!==c){me=null;try{sessionStorage.removeItem('hist-me')}catch(e){}}
     room=c;try{sessionStorage.setItem('hist-room',c)}catch(e){}
@@ -822,7 +822,7 @@ function createRoom(id,tries){
   if(tries>=25){$('smsg').textContent='방 번호를 만들지 못했어요. 다시 눌러 주세요.';$('mk').disabled=false;return}
   const c=String(1000+Math.floor(Math.random()*9000));
   // 이미 쓰는 번호면 넘어가고 다른 번호를 뽑아요
-  db.ref('rooms/'+c).transaction(cur=>cur===null?{unit:id,at:Date.now()}:undefined).then(r=>{
+  db.ref('sillaRooms/'+c).transaction(cur=>cur===null?{unit:id,at:Date.now()}:undefined).then(r=>{
     if(!r.committed){createRoom(id,tries+1);return}
     room=c;try{localStorage.setItem('hist-troom',c)}catch(e){}
     startTeacher(id)}).catch(e=>{console.error(e);$('smsg').textContent='방을 만들지 못했어요: '+e.message;$('mk').disabled=false});
@@ -832,7 +832,7 @@ function init(){
   if(TEACHER){
     let c=null;try{c=localStorage.getItem('hist-troom')}catch(e){}
     if(!db||!c){teacherSetup();return}
-    db.ref('rooms/'+c+'/unit').once('value').then(sn=>{const id=sn.val();if(id&&UNITS[id]){room=c;startTeacher(id)}else{try{localStorage.removeItem('hist-troom')}catch(e){};room=null;teacherSetup()}}).catch(e=>{console.error(e);teacherSetup()});
+    db.ref('sillaRooms/'+c+'/unit').once('value').then(sn=>{const id=sn.val();if(id&&UNITS[id]){room=c;startTeacher(id)}else{try{localStorage.removeItem('hist-troom')}catch(e){};room=null;teacherSetup()}}).catch(e=>{console.error(e);teacherSetup()});
     return}
   const q=new URLSearchParams(location.search).get('room');
   if(q&&/^\d{4}$/.test(q)){joinRoom(q);return}
