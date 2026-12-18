@@ -453,7 +453,7 @@ function flip(i){
 function peekUI(){if(location.hash==='#teacher')return;const b=$('toStory');if(b){b.disabled=!peek;b.textContent=peek?'이야기 다시 보기 (1번)':'이야기 다시 보기 끝'}
   $('tStory').disabled=playing&&!peek;$('tStory').style.opacity=playing&&!peek?.45:''}
 // 3단계 방어전
-const WPN={arrow:{n:'화살',u:'개를',v:1,g:1},gun:{n:'총알',u:'발을',v:1.6,g:.12},cannon:{n:'포탄',u:'발을',v:.95,g:1.15}};
+const WPN={arrow:{n:'화살',u:'개를',v:1,g:1},gun:{n:'총알',u:'발을',v:1.6,g:.12},cannon:{n:'포탄',u:'발을',v:.95,g:1.15},spear:{n:'돌창',u:'개를',v:.92,g:1.1}};
 const W_=()=>WPN[(D&&RD[D.round]&&RD[D.round].wpn)]||WPN.arrow;
 const FOEIMG={
 boar:'<path d="M57 22q7-3 5 4" stroke="#3a2618" stroke-width="2" fill="none"/><rect x="22" y="32" width="5" height="12" rx="2" fill="#3a2618"/><rect x="30" y="33" width="5" height="11" rx="2" fill="#3a2618"/><rect x="43" y="33" width="5" height="11" rx="2" fill="#3a2618"/><rect x="51" y="32" width="5" height="12" rx="2" fill="#3a2618"/><ellipse cx="37" cy="25" rx="22" ry="13" fill="#5a3e2b"/><path d="M20 14l3-5 3 4 3-5 3 4 3-5 3 4 3-4 3 4 3-3 3 5" stroke="#2e1f14" stroke-width="2.5" fill="none" stroke-linejoin="round"/><path d="M20 15L4 25l2 8 14 3z" fill="#4a3222"/><rect x="1" y="25" width="7" height="7" rx="2.5" fill="#9a7560"/><circle cx="3.2" cy="28.5" r=".9" fill="#3a2618"/><circle cx="5.8" cy="28.5" r=".9" fill="#3a2618"/><path d="M9 32q-5-1-4-7" stroke="#fffbe8" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M19 15l5-8 3 9z" fill="#3a2618"/><circle cx="12.5" cy="22.5" r="2" fill="#fff"/><circle cx="12" cy="22.5" r="1.1" fill="#111"/>',
@@ -467,7 +467,7 @@ function startRound(){
   const R=RD[D.round];
   Object.assign(D,{hp:MAXHP,foes:[],spawned:0,killed:0,last:performance.now(),nextSpawn:1500,qs:shuffle([...DQ[D.round].keys()]),qi:0,lock:false,over:false,arrows:0,shots:[],aim:null});
   $('defend').innerHTML=`<div class="bar"><h2>3단계 · ${U.def.title}</h2><div class="stat"><span class="pill">${D.round+1} / 2 라운드</span><span class="pill">⏱ <b id="dtm">0</b>초</span></div></div>
-   <div class="dhead"><h3>${R.name}</h3><p>${R.sub} <b>문제를 맞히면 ${W_().n} ${GAIN}${W_().u}</b> 받아요. 화면을 눌러 조준해서 쏘세요! 적 ${GOAL}명을 물리치면 승리! 마지막 5번째는 <b>${W_().n} 2발</b>이 필요한 우두머리(${FOENAME[R.boss||U.def.boss]||R.boss||U.def.boss})예요. 적이 성에 닿으면 목숨(♥ ${MAXHP}개)이 줄어요.</p></div>
+   <div class="dhead"><h3>${R.name}</h3><p>${R.sub} <b>문제를 맞히면 ${W_().n} ${GAIN}${W_().u}</b> 받아요. 화면을 눌러 조준해서 쏘세요! 적 ${GOAL}명을 물리치면 승리! 마지막 5번째는 <b>${W_().n}을 두 번</b> 맞혀야 쓰러지는 우두머리(${FOENAME[R.boss||U.def.boss]||R.boss||U.def.boss})예요. 적이 성에 닿으면 목숨(♥ ${MAXHP}개)이 줄어요.</p></div>
    <div class="field ${R.cls}" id="field"><div class="castle"><svg viewBox="0 0 120 140"><rect x="10" y="50" width="100" height="90" fill="#9e1f1f"/><path d="M10 50v-14h16v14h16v-14h16v14h16v-14h16v14h16v-14h8v14" fill="#9e1f1f"/><path d="M0 40l60-36 60 36z" fill="#d9a21b"/><path d="M48 140v-36a12 12 0 0 1 24 0v36z" fill="#3b1210"/><text x="60" y="88" text-anchor="middle" font-size="26" font-family="Black Han Sans,sans-serif" fill="#ffd34a">${U.def.castle}</text></svg><div class="hp" id="hp"></div></div>
     <div class="foes" id="foes"></div><canvas id="dcv"></canvas><div class="left" id="dleft"></div><div class="quiver" id="quiver"></div></div>
    <div class="dq" id="dq"></div><div class="msg" id="dmsg"></div>`;
@@ -489,7 +489,7 @@ function fire(){
   if(!D.arrows){$('dmsg').textContent=`${W_().n}이 없어요! 문제를 맞혀서 ${W_().n}을 받으세요.`;$('quiver').classList.remove('flash');void $('quiver').offsetWidth;$('quiver').classList.add('flash');return}
   const P=phys(),a=Math.atan2(D.aim.y-P.oy,D.aim.x-P.ox);
   D.arrows--;drawHP();D.shots.push({x:P.ox,y:P.oy,vx:Math.cos(a)*P.v,vy:Math.sin(a)*P.v});
-  try{const k=RD[D.round].wpn;k==='gun'?sfxShot(.08,900):k==='cannon'?sfxShot(.35,120):sfxTwang()}catch(e){}
+  try{const k=RD[D.round].wpn;k==='gun'?sfxShot(.08,900):k==='cannon'?sfxShot(.35,120):k==='spear'?sfxShot(.18,260):sfxTwang()}catch(e){}
 }
 function sfxShot(len,f){actx=actx||new (window.AudioContext||window.webkitAudioContext)();const n=actx.currentTime,sr=actx.sampleRate,b=actx.createBuffer(1,Math.floor(sr*len),sr),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2);const s=actx.createBufferSource(),fl=actx.createBiquadFilter(),g=actx.createGain();s.buffer=b;fl.type='lowpass';fl.frequency.value=f*4;g.gain.value=.35;s.connect(fl).connect(g).connect(actx.destination);s.start(n)}
 function sfxTwang(){actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain(),n=actx.currentTime;o.type='triangle';o.frequency.setValueAtTime(420,n);o.frequency.exponentialRampToValueAtTime(140,n+.15);g.gain.setValueAtTime(.2,n);g.gain.exponentialRampToValueAtTime(.001,n+.18);o.connect(g).connect(actx.destination);o.start(n);o.stop(n+.2)}
@@ -504,7 +504,7 @@ function tickD(t){
       const el=document.createElement('div'),type=boss?'wave':TYPES[D.spawned%3];el.className='foe'+(boss?' boss':'');
       const fk=boss?(RD[D.round].boss||U.def.boss):RD[D.round].foe;if(FOEIMG[fk])el.classList.add('img');el.innerHTML=FOE(fk)+(boss?'<em><b></b><b></b></em>':'');$('foes').appendChild(el);
       D.foes.push({x:100,el,type,boss,hp:boss?2:1,base:22+(D.spawned%3)*20+Math.random()*8,amp:type==='spin'?14:10+Math.random()*8,ph:Math.random()*6.3,w:type==='spin'?.004:.0022+Math.random()*.0016});
-      if(boss)$('dmsg').textContent=`적의 우두머리가 나타났어요! ${W_().n} 2발을 맞혀야 쓰러져요!`;
+      if(boss)$('dmsg').textContent=`적의 우두머리가 나타났어요! ${W_().n}을 두 번 맞혀야 쓰러져요!`;
       D.spawned++;D.nextSpawn=boss?99999:3600}
     for(const f of D.foes){f.x-=dt/CROSS*86*(f.boss?.8:1);f.ph+=dt*f.w;
       const dx=f.type==='spin'?Math.cos(f.ph)*5:0,y=f.type==='line'?f.base:f.base+Math.sin(f.ph)*f.amp;
@@ -528,6 +528,7 @@ function tickD(t){
       const ang=Math.atan2(a.vy,a.vx),wk=RD[D.round].wpn;c.save();c.translate(a.x,a.y);c.rotate(ang);
       if(wk==='gun'){c.fillStyle='rgba(255,220,120,.55)';c.fillRect(-30,-1.5,28,3);c.fillStyle='#c8a040';c.beginPath();c.ellipse(0,0,6,3,0,0,7);c.fill()}
       else if(wk==='cannon'){c.fillStyle='rgba(120,120,120,.35)';c.beginPath();c.arc(-14,0,6,0,7);c.arc(-26,0,4,0,7);c.fill();c.fillStyle='#222';c.beginPath();c.arc(0,0,8,0,7);c.fill();c.fillStyle='#666';c.beginPath();c.arc(-2,-3,2.5,0,7);c.fill()}
+      else if(wk==='spear'){c.fillStyle='#8a5a2b';c.fillRect(-46,-2.5,40,5);c.fillStyle='#6b6f73';c.beginPath();c.moveTo(10,0);c.lineTo(-6,-6);c.lineTo(-9,0);c.lineTo(-6,6);c.closePath();c.fill();c.strokeStyle='#3b2a1a';c.lineWidth=2;c.beginPath();c.moveTo(-10,-4);c.lineTo(-10,4);c.moveTo(-13,-4);c.lineTo(-13,4);c.stroke()}
       else{c.fillStyle='#3b2a1a';c.fillRect(-34,-2,34,4);c.beginPath();c.moveTo(6,0);c.lineTo(-6,-6);c.lineTo(-6,6);c.fill();c.fillStyle='#e02424';c.fillRect(-36,-5,8,10)}
       c.restore();return true});
     if(D.aim&&D.arrows){const a=Math.atan2(D.aim.y-P.oy,D.aim.x-P.ox);let x=P.ox,y=P.oy,vx=Math.cos(a)*P.v,vy=Math.sin(a)*P.v;c.fillStyle='rgba(255,255,255,.9)';
