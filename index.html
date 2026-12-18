@@ -796,14 +796,14 @@ function roomBox(){
   return `<div class="roombox"><div><small>방 번호</small><b class="rcode">${esc(room)}</b></div>
    <div class="rinfo"><p><b>${esc(U.book)} · ${esc(U.title)}</b></p><p class="note" style="text-align:left">학생은 아래 주소로 들어오거나, 첫 화면에서 방 번호를 넣으면 돼요.</p>
    <div class="linkbox"><input type="text" readonly value="${esc(link)}" id="rlink"><button class="btn gold" id="rcopy">주소 복사</button></div></div>
-   <div class="ract"><button class="btn alt" id="rnew">${rArm==='new'?'새 방? 한 번 더':'새 방 만들기'}</button><button class="btn danger" id="rdel">${rArm==='del'?'정말 지울까요? 한 번 더':'이 방 지우기'}</button></div></div>`;
+   <div class="ract"><button class="btn alt" id="rnew">다른 단원 고르기</button><button class="btn danger" id="rdel">${rArm==='del'?'기록이 모두 지워져요. 한 번 더':'기록 지우고 다른 단원 고르기'}</button></div></div>`;
 }
 let rArm='';
 function bindRoomBox(){
   if(!$('rcopy'))return;
   $('rcopy').onclick=async()=>{try{await navigator.clipboard.writeText($('rlink').value);$('rcopy').textContent='복사됨!'}catch(e){$('rlink').select();$('rcopy').textContent='Ctrl+C'}setTimeout(()=>$('rcopy')&&($('rcopy').textContent='주소 복사'),1600)};
   const arm=(k,f)=>{if(rArm!==k){rArm=k;window.drawRec&&drawRec();setTimeout(()=>{if(rArm===k){rArm='';window.drawRec&&drawRec()}},3500);return}rArm='';f()};
-  $('rnew').onclick=()=>arm('new',()=>teacherSetup());
+  $('rnew').onclick=()=>{rArm='';teacherSetup()};
   $('rdel').onclick=()=>arm('del',()=>{db&&db.ref(RP()).remove();try{localStorage.removeItem('hist-troom')}catch(e){};location.reload()});
 }
 function teacherSetup(){
@@ -811,7 +811,7 @@ function teacherSetup(){
   let pick=null;
   $('enter').innerHTML=`<div class="setup"><h2>단원을 골라 방을 만드세요</h2><p class="how">방을 만들면 4자리 방 번호가 나와요. 학생은 그 번호로 들어와요. 반마다 방을 따로 만들면 기록이 섞이지 않아요.</p>
     <div class="ugrid" id="ugrid">${unitCards()}</div>
-    <div class="actions"><button class="btn" id="mk" disabled>방 만들기</button>${room?'<button class="btn alt" id="back">지금 방으로 돌아가기</button>':''}</div><p class="msg" id="smsg"></p></div>`;
+    <div class="actions"><button class="btn" id="mk" disabled>방 만들기</button>${room?'<button class="btn alt" id="back">지금 단원으로 돌아가기</button>':''}</div><p class="msg" id="smsg"></p></div>`;
   show('enter');
   document.querySelectorAll('.ucard').forEach(b=>b.onclick=()=>{pick=b.dataset.u;$('ugrid').innerHTML=unitCards(pick);document.querySelectorAll('.ucard').forEach(x=>x.onclick=b.onclick);$('mk').disabled=false;$('mk').textContent=`‘${UNITS[pick].title}’ 방 만들기`});
   if($('back'))$('back').onclick=()=>location.reload();
