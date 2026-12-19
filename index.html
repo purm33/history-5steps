@@ -570,13 +570,13 @@ function winRound(){D.over=true;cancelAnimationFrame(D.raf);
   popup('방어 성공!',`${sec}초 동안 싸웠어요! (틀린 답 ${D.wrong}번) ${U.def.win}`,
     [['4단계 역사 두더지 잡기','btn',()=>show('mole',true)]])}
 // 4단계 역사 두더지 잡기 (학생 혼자, 정답 두더지만 잡기)
-const MGOAL=10,MPEN=3;let M=null;
+const MGOAL=10;let M=null;
 const MOLESVG='<svg viewBox="0 0 100 80" aria-hidden="true"><ellipse cx="50" cy="58" rx="44" ry="40" fill="#7a5233"/><ellipse cx="50" cy="66" rx="26" ry="20" fill="#b58a62"/><circle cx="22" cy="22" r="9" fill="#7a5233"/><circle cx="78" cy="22" r="9" fill="#7a5233"/><circle cx="22" cy="22" r="4.5" fill="#d8a5a0"/><circle cx="78" cy="22" r="4.5" fill="#d8a5a0"/><ellipse cx="36" cy="40" rx="6" ry="7" fill="#1a1010"/><ellipse cx="64" cy="40" rx="6" ry="7" fill="#1a1010"/><circle cx="38" cy="37" r="2" fill="#fff"/><circle cx="66" cy="37" r="2" fill="#fff"/><ellipse cx="50" cy="53" rx="9" ry="6.5" fill="#e07a7a"/><path d="M44 62q6 5 12 0" stroke="#3b2316" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M30 52l-14-3M30 56l-14 2M70 52l14-3M70 56l14 2" stroke="#3b2316" stroke-width="1.6" stroke-linecap="round"/></svg>';
 function newMole(){
   if(M&&M.tk)clearInterval(M.tk);
   M={qs:shuffle([...BQ.keys()]).slice(0,MGOAL),qi:0,hit:0,wrong:0,pen:0,t0:0,on:false,lock:false,holes:Array(9).fill(null),next:0,lastOk:0};
   $('mole').innerHTML=`<div class="bar"><h2>4단계 · 역사 두더지 잡기</h2><div class="stat">${me&&!TEACHER?`<span class="pill me">${me}번</span>`:''}<span class="pill" id="mtp">⏱ <b id="moletm">0</b>초</span><span class="pill">잡은 두더지 <b id="mhit">0</b> / ${MGOAL}</span><span class="pill">틀림 <b id="mwr">0</b>번</span></div></div>
-   <p class="how">문제를 읽고 <b>정답 팻말을 든 두더지</b>만 망치로 콩! 틀린 두더지를 때리면 기록에 <b>${MPEN}초</b>가 더해져요. 정답 두더지 ${MGOAL}마리를 잡으면 성공!</p>
+   <p class="how">문제를 읽고 <b>정답 팻말을 든 두더지</b>만 망치로 콩! 정답 두더지 ${MGOAL}마리를 잡으면 성공! <b>문제가 넘어갈수록 두더지가 점점 빨라져요.</b></p>
    <div class="dq mq" id="mq"><p>시작 버튼을 누르면 문제가 나와요.</p></div><div class="mbar"><i id="mpr" style="width:0"></i></div>
    <div class="mfield" id="mfield"><div class="moleg">${Array.from({length:9},(_,i)=>`<div class="mhole"><button class="mole" data-h="${i}" tabindex="-1">${MOLESVG}<span class="stars">✦ ✧ ✦</span><span class="w"></span></button></div>`).join('')}</div>
     <div class="mready" id="mready"><p>두더지가 정답 팻말을 들고 튀어나와요.<br>헷갈리는 팻말에 속지 말고 정답만 잡아요!</p><button class="btn gold" id="mgo">시작!</button></div></div>
@@ -586,8 +586,8 @@ function newMole(){
     const c=setInterval(()=>{n--;if(n>0){$('mready').innerHTML=`<b class="big">${n}</b>`;sfx('ok')}else{clearInterval(c);$('mready').remove();M.on=true;M.t0=Date.now();askM();M.tk=setInterval(tickM,80)}},700)};
 }
 const mCur=()=>M.qs[M.qi];
-const mSec=()=>M.t0?Math.floor((Date.now()-M.t0)/1000)+M.pen:0;
-function askM(){$('mq').innerHTML=`<small>문제 ${M.hit+1} / ${MGOAL}</small><p>${BQ[mCur()][1]}</p>`;M.lastOk=Date.now();M.next=Date.now()+350}
+const mSec=()=>M.t0?Math.floor((Date.now()-M.t0)/1000):0;
+function askM(){$('mq').innerHTML=`<small>문제 ${M.hit+1} / ${MGOAL} · 속도 ${'▶'.repeat(1+Math.floor(M.hit/2))}</small><p>${BQ[mCur()][1]}</p>`;M.lastOk=Date.now();M.next=Date.now()+350}
 function moleUp(h,a,ms){const el=document.querySelector(`.mole[data-h="${h}"]`);if(!el)return;el.className='mole up';el.querySelector('.w').textContent=BQ[a][0];el.setAttribute('aria-label',BQ[a][0]);el.tabIndex=0;M.holes[h]={a,until:Date.now()+ms,el}}
 function moleDown(h,cls){const m=M.holes[h];if(!m)return;M.holes[h]=null;const el=m.el;el.tabIndex=-1;if(cls){el.className='mole up '+cls;setTimeout(()=>{if(!M.holes[h])el.className='mole'},cls==='bonk'?380:520)}else el.className='mole'}
 function tickM(){
@@ -597,13 +597,13 @@ function tickM(){
   M.holes.forEach((m,h)=>{if(m&&now>m.until)moleDown(h)});
   if(M.lock||now<M.next)return;
   const up=M.holes.filter(Boolean),free=M.holes.map((m,i)=>m?-1:i).filter(i=>i>=0);
-  if(up.length>=3||!free.length){M.next=now+150;return}
+  if(up.length>=2+Math.floor(prog*3)||!free.length){M.next=now+150;return}
   const q=mCur(),okUp=up.some(m=>m.a===q);
   let a;
-  if(!okUp&&(now-M.lastOk>1500||Math.random()<.38)){a=q;M.lastOk=now}
+  if(!okUp&&(now-M.lastOk>1600-prog*600||Math.random()<.38)){a=q;M.lastOk=now}
   else{const used=new Set(up.map(m=>m.a));const pool=BQ.map((_,i)=>i).filter(i=>i!==q&&!used.has(i));a=pool[Math.floor(Math.random()*pool.length)]}
-  moleUp(free[Math.floor(Math.random()*free.length)],a,1900-prog*600);
-  M.next=now+(820-prog*300)*(.75+Math.random()*.5);
+  moleUp(free[Math.floor(Math.random()*free.length)],a,2300-prog*1350);
+  M.next=now+(1000-prog*620)*(.75+Math.random()*.5);
 }
 function hammerAt(e){if(calm||!e||e.clientX==null)return;const h=document.createElement('div');h.className='hammer';h.style.left=e.clientX+'px';h.style.top=e.clientY+'px';
   h.innerHTML='<svg viewBox="0 0 64 64"><path d="M30 28l24 24-6 6-24-24z" fill="#8a5a2b" stroke="#3b2a1a" stroke-width="2"/><rect x="4" y="8" width="36" height="20" rx="4" transform="rotate(45 22 18)" fill="#9e1f1f" stroke="#3b1210" stroke-width="3"/></svg>';
@@ -617,10 +617,9 @@ function whack(h,e){
     if(M.hit>=MGOAL){setTimeout(finishMole,600);return}
     setTimeout(()=>{M.lock=false;askM()},650)}
   else{
-    sfx('bad');moleDown(h,'oops');M.wrong++;M.pen+=MPEN;$('mwr').textContent=M.wrong;$('moletm').textContent=mSec();
-    const tp=$('mtp');tp.classList.add('pen');setTimeout(()=>tp.classList.remove('pen'),700);
+    sfx('bad');moleDown(h,'oops');M.wrong++;$('mwr').textContent=M.wrong;
     $('mq').classList.remove('flash');void $('mq').offsetWidth;$('mq').classList.add('flash');
-    $('molemsg').textContent=`앗! '${BQ[m.a][0]}' 두더지는 정답이 아니에요. +${MPEN}초!`}
+    $('molemsg').textContent=`앗! '${BQ[m.a][0]}' 두더지는 정답이 아니에요!`}
 }
 function finishMole(){
   M.on=false;clearInterval(M.tk);const sec=mSec();
