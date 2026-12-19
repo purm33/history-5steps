@@ -188,8 +188,6 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .quiver.empty{background:rgba(224,36,36,.85)}.quiver.flash{animation:shake .35s}
 .arrow{position:absolute;left:0;top:0;width:46px;height:4px;background:#3b2a1a;transform-origin:left center;z-index:3}
 .arrow::after{content:"";position:absolute;right:-8px;top:-5px;border-left:12px solid #3b2a1a;border-top:7px solid transparent;border-bottom:7px solid transparent}
-.bcount{display:inline-block;margin-top:8px;background:var(--red);color:#fff;border-radius:999px;padding:4px 16px;font-weight:800;font-size:1.3em}
-.bcount.off{background:#888}
 .dq{max-width:820px;margin:16px auto 0;background:var(--card);border:3px solid var(--red);border-radius:20px;padding:16px 18px;text-align:center}
 .dq.no{animation:shake .35s}
 .dq p{margin:0 0 12px;font:clamp(21px,2.8vw,28px)/1.4 "Gowun Batang",serif;font-weight:700}
@@ -197,22 +195,33 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .dopt{min-height:60px;border-radius:14px;border:3px solid var(--line);background:var(--panel);color:var(--ink);font:clamp(17px,2.2vw,22px) "Black Han Sans",sans-serif;cursor:pointer;padding:6px}
 .dopt:hover{border-color:var(--gold)}.dopt.right{background:var(--jade);color:#fff;border-color:var(--jade)}.dopt.wrong{background:#e02424;color:#fff;border-color:#e02424;opacity:.6}
 @media(max-width:600px){.dopts{grid-template-columns:1fr}}
-.bgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:620px;margin:16px auto 0;padding:12px;border-radius:20px;background:var(--panel);border:2px solid var(--line)}
-.bc{aspect-ratio:1;position:relative;border-radius:14px;border:3px solid var(--line);border-bottom-width:6px;background:var(--card);color:var(--ink);font:clamp(15px,2.6vw,24px)/1.2 "Black Han Sans",sans-serif;padding:4px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;word-break:keep-all}
-.bc:disabled{cursor:default}.bc.open:hover{border-color:var(--gold);transform:translateY(-2px)}
-.bc.o{background:var(--jade);color:#fff;border-color:#1f5a4d}
-.bc.o::after{content:"";position:absolute;inset:10%;border:5px solid rgba(255,255,255,.8);border-radius:50%}
-.bc.x{background:light-dark(#ddd5d0,#3a3030);color:light-dark(#9a8f8a,#8a7f7a);text-decoration:line-through}
-.bc.x::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(48px,9vw,88px);color:rgba(179,38,30,.5)}
-.bc.line{box-shadow:0 0 0 4px var(--gold);background:#d9a21b;color:#2b1a00;border-color:#8a6200}
-.bc.line::after{border-color:rgba(255,255,255,.9)}
+.mfield{position:relative;max-width:680px;margin:16px auto 0;padding:18px 14px 14px;border-radius:24px;background:linear-gradient(light-dark(#8cc56a,#2f5a2a),light-dark(#5f9e45,#21401d));border:4px solid light-dark(#3f7a2c,#163012);cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 20l16 16-4 4-16-16z' fill='%238a5a2b' stroke='%233b2a1a' stroke-width='1.5'/%3E%3Crect x='3' y='5' width='24' height='14' rx='3' transform='rotate(45 15 12)' fill='%239e1f1f' stroke='%233b1210' stroke-width='2'/%3E%3C/svg%3E") 10 10,pointer;touch-action:manipulation;user-select:none}
+.moleg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}
+.mhole{position:relative;aspect-ratio:1/.86;overflow:hidden;border-radius:0 0 50% 50%/0 0 30% 30%}
+.mhole::before{content:"";position:absolute;left:4%;right:4%;bottom:4%;height:30%;border-radius:50%;background:radial-gradient(ellipse at 50% 40%,#1e120a 55%,#4a2e18 72%,#6b4423 100%);z-index:0}
+.mhole::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16%;background:light-dark(#5f9e45,#21401d);border-radius:50%/0 0 100% 100%;z-index:3}
+.mole{position:absolute;left:12%;right:12%;bottom:8%;height:86%;border:0;padding:0;background:none;cursor:inherit;transform:translateY(105%);transition:transform .16s ease-out;z-index:2;font:inherit;color:inherit}
+.mole.up{transform:translateY(0)}
+.mole svg{position:absolute;left:8%;right:8%;top:0;width:84%;height:auto}
+.mole .w{position:absolute;left:-6%;right:-6%;top:56%;background:#f6e3b4;color:#3b2a1a;border:3px solid #8a5a2b;border-radius:10px;padding:5px 4px;font:clamp(14px,2.5vw,21px)/1.15 "Black Han Sans",sans-serif;font-weight:400;text-align:center;word-break:keep-all;box-shadow:0 4px 0 #8a5a2b}
+.mole.bonk{animation:bonk .35s ease-in forwards}
+.mole.bonk .w{background:var(--jade);color:#fff;border-color:#1f5a4d;box-shadow:0 4px 0 #1f5a4d}
+.mole.oops .w{background:#b3261e;color:#fff;border-color:#6b1410;box-shadow:0 4px 0 #6b1410;text-decoration:line-through}
+.mole.oops{animation:shake .3s}
+.mole .stars{position:absolute;left:0;right:0;top:-4%;text-align:center;font-size:22px;opacity:0}
+.mole.bonk .stars{opacity:1}
+@keyframes bonk{0%{transform:translateY(0) scaleY(1)}30%{transform:translateY(8%) scaleY(.82)}100%{transform:translateY(105%) scaleY(.9)}}
+.hammer{position:fixed;width:64px;height:64px;pointer-events:none;z-index:30;transform-origin:80% 80%;animation:swing .22s ease-in forwards}
+@keyframes swing{from{transform:translate(-30%,-90%) rotate(-50deg)}to{transform:translate(-30%,-90%) rotate(10deg)}}
+.mready{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(20,40,15,.55);border-radius:20px;color:#fff;text-align:center;padding:16px}
+.mready p{margin:0;font-size:18px;max-width:440px}.mready b.big{font:clamp(54px,10vw,96px) "Black Han Sans",sans-serif;font-weight:400;color:#ffd34a}
+.mq{min-height:86px}.mq.flash{animation:shake .3s}
+.pill.pen,.pill.pen b{background:#b3261e!important;color:#fff!important}
+.mbar{height:12px;border-radius:999px;background:var(--line);max-width:680px;margin:12px auto 0;overflow:hidden}.mbar i{display:block;height:100%;background:var(--gold);transition:width .3s}
+@media(prefers-reduced-motion:reduce){.mole{transition:none}}
+.btn.cta{font-size:clamp(22px,3.2vw,30px);padding:18px 44px;border-radius:20px;animation:cta 1.6s ease-in-out infinite;position:relative;color:#fff;border:3px solid #ffc928}
+@keyframes cta{0%,100%{transform:scale(1);background:#9e1f1f;box-shadow:0 6px 0 #5a1415,0 0 0 0 rgba(255,201,40,.9)}50%{transform:scale(1.1);background:#d2461f;box-shadow:0 6px 0 #7a2410,0 0 0 18px rgba(255,201,40,0)}}
 .dq small{display:block;font:16px "Black Han Sans",sans-serif;color:var(--red);margin-bottom:4px}
-.tq p{font-size:clamp(26px,3.8vw,40px)}
-.bans{font:clamp(24px,3vw,34px) "Black Han Sans",sans-serif;color:var(--jade);margin-top:6px}
-.bchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:820px;margin:18px auto 0}
-.bchips span{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700}
-.bingofx{position:fixed;inset:0;z-index:20;pointer-events:none;display:flex;align-items:center;justify-content:center}
-.bingofx b{font:clamp(54px,10vw,110px) "Black Han Sans",sans-serif;font-weight:400;color:#2b1a00;background:#ffc928;padding:10px 36px;border-radius:24px;border:6px solid #9e1f1f;box-shadow:0 10px 0 #8a6200;transform:rotate(-4deg)}
 .room{display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:14px}.room span{background:rgba(255,255,255,.16);border-radius:999px;padding:3px 12px;white-space:nowrap}.room b{color:var(--gold);font-size:18px}
 .setup{max-width:1000px;margin:0 auto;text-align:center}.setup h2{font-size:clamp(28px,4vw,40px);color:var(--red);margin-bottom:8px}
 .ugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:18px 0;text-align:left}
@@ -252,7 +261,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
   <section id="game" hidden></section>
   <section id="match" hidden></section>
   <section id="defend" hidden></section>
-  <section id="bingo" hidden></section>
+  <section id="mole" hidden></section>
   <section id="think" hidden></section>
   <section id="rec" hidden></section>
 </main>
@@ -375,7 +384,7 @@ function goStage(){
 function resume(r){
   peekUsed=!!(r&&r.p1);
   const st=r&&r.stage||'';
-  const to={'2단계 중':'match','3단계 중':'defend','4단계 중':'bingo','5단계 중':'think'}[st];
+  const to={'2단계 중':'match','3단계 중':'defend','4단계 중':'mole','5단계 중':'think'}[st];
   if(to){show(to,true);return}
   if(st==='생각 쓰기 중'||st==='완료'){show('think',true);bins=[[],[]];TH.forEach((c,i)=>bins[c[1]].push(i));
     if(st==='완료'&&r.opinion)showBoard(r.opinion);else showSum();return}
@@ -559,65 +568,64 @@ function winRound(){D.over=true;cancelAnimationFrame(D.raf);
   if(D.round===0){popup(RD[0].name+' 승리!',`첫 번째 싸움에서 이겼어요! 이제 두 번째 싸움, ${RD[1].name}에 나가요.`,[[RD[1].name+' 출동!','btn',()=>{D.round=1;startRound()}]]);return}
   const sec=Math.floor((Date.now()-D.t0)/1000);rec({stage:'4단계 중',s3:{sec,wrong:D.wrong}});
   popup('방어 성공!',`${sec}초 동안 싸웠어요! (틀린 답 ${D.wrong}번) ${U.def.win}`,
-    [['4단계 '+U.title+' 빙고','btn',()=>show('bingo',true)]])}
-// 4단계 빙고 (교사가 문제, 학생이 칸 고르기)
-const BL=[[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[0,4,8,12],[1,5,9,13],[2,6,10,14],[3,7,11,15],[0,5,10,15],[3,6,9,12]];
-let B=null,bst=null,bOff=null,bReady=false,bSaved=null,drawBingoT=()=>{};
-function bingoListen(){if(bOff||!db)return;const ref=db.ref(RP()+'/bingo'),f=sn=>{const prev=bst;bst=sn.val();onBState(prev)};ref.on('value',f,e=>console.error(e));bOff=()=>ref.off('value',f)}
-const bLines=()=>B?BL.filter(l=>l.every(i=>B.mk[i]==='o')):[];
-function freshB(id){return{id:id||0,lay:shuffle([...BQ.keys()]),mk:'.'.repeat(16),last:-1,lr:'',ok:0,bingo:0}}
-function syncB(){if(!bst){if(!B)B=freshB(0);return}
-  if(B&&B.id===bst.id)return;
-  if(bSaved&&bSaved.id===bst.id&&Array.isArray(bSaved.lay)&&bSaved.lay.length===16){B=Object.assign(freshB(bst.id),bSaved);bSaved=null;return}
-  if(B&&!B.id&&!B.mk.includes('o')&&!B.mk.includes('x')){B.id=bst.id;return}
-  B=freshB(bst.id)}
-function onBState(prev){
-  if(TEACHER){if(!$('bingo').hidden)drawBingoT();return}
-  if(!bReady)return;
-  const wasLive=B&&B.id&&prev&&!prev.end&&prev.id===B.id;
-  syncB();
-  if(bst&&bst.q!=null&&(!prev||prev.n!==bst.n)&&!$('bingo').hidden)sfx('ok');
-  drawBingo();
-  if(wasLive&&bst&&bst.end&&bst.id===B.id&&!$('bingo').hidden){const n=bLines().length;
-    popup('빙고 끝!',`${n}줄 빙고, 정답 ${B.ok}개! 이제 마지막 5단계 '${U.think.title}'에 도전해요.`,[['5단계 생각 저울','btn',finishBingo]])}}
-function newBingo(){
-  bReady=false;B=null;
-  $('bingo').innerHTML=`<div class="bar"><h2>4단계 · ${U.title} 빙고</h2><div class="stat">${me?`<span class="pill me">${me}번</span>`:''}<span class="pill">빙고 <b id="bbn">0</b>줄</span><span class="pill">정답 <b id="bok">0</b>개</span></div></div>
-   <p class="how">선생님이 문제를 내면 알맞은 답 칸을 <b>딱 한 번</b> 누르세요. 맞히면 ○! 틀리면 그 칸은 ✕가 되어 빙고에 쓸 수 없어요. 가로·세로·대각선 한 줄을 ○로 채우면 빙고!</p>
-   <div class="dq" id="bq"><p>빙고판을 준비하고 있어요…</p></div>
-   <div class="bgrid" id="bgrid"></div><div class="msg" id="bmsg"></div><div class="actions" id="bact"></div>`;
-  if(!db){B=freshB(0);bReady=true;drawBingo();return}
-  bingoListen();
-  db.ref(RP()+'/s/'+me+'/b4').once('value').then(sn=>{bSaved=sn.val()}).catch(e=>console.error(e)).finally(()=>{bReady=true;syncB();drawBingo()});
+    [['4단계 역사 두더지 잡기','btn',()=>show('mole',true)]])}
+// 4단계 역사 두더지 잡기 (학생 혼자, 정답 두더지만 잡기)
+const MGOAL=10,MPEN=3;let M=null;
+const MOLESVG='<svg viewBox="0 0 100 80" aria-hidden="true"><ellipse cx="50" cy="58" rx="44" ry="40" fill="#7a5233"/><ellipse cx="50" cy="66" rx="26" ry="20" fill="#b58a62"/><circle cx="22" cy="22" r="9" fill="#7a5233"/><circle cx="78" cy="22" r="9" fill="#7a5233"/><circle cx="22" cy="22" r="4.5" fill="#d8a5a0"/><circle cx="78" cy="22" r="4.5" fill="#d8a5a0"/><ellipse cx="36" cy="40" rx="6" ry="7" fill="#1a1010"/><ellipse cx="64" cy="40" rx="6" ry="7" fill="#1a1010"/><circle cx="38" cy="37" r="2" fill="#fff"/><circle cx="66" cy="37" r="2" fill="#fff"/><ellipse cx="50" cy="53" rx="9" ry="6.5" fill="#e07a7a"/><path d="M44 62q6 5 12 0" stroke="#3b2316" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M30 52l-14-3M30 56l-14 2M70 52l14-3M70 56l14 2" stroke="#3b2316" stroke-width="1.6" stroke-linecap="round"/></svg>';
+function newMole(){
+  if(M&&M.tk)clearInterval(M.tk);
+  M={qs:shuffle([...BQ.keys()]).slice(0,MGOAL),qi:0,hit:0,wrong:0,pen:0,t0:0,on:false,lock:false,holes:Array(9).fill(null),next:0,lastOk:0};
+  $('mole').innerHTML=`<div class="bar"><h2>4단계 · 역사 두더지 잡기</h2><div class="stat">${me&&!TEACHER?`<span class="pill me">${me}번</span>`:''}<span class="pill" id="mtp">⏱ <b id="moletm">0</b>초</span><span class="pill">잡은 두더지 <b id="mhit">0</b> / ${MGOAL}</span><span class="pill">틀림 <b id="mwr">0</b>번</span></div></div>
+   <p class="how">문제를 읽고 <b>정답 팻말을 든 두더지</b>만 망치로 콩! 틀린 두더지를 때리면 기록에 <b>${MPEN}초</b>가 더해져요. 정답 두더지 ${MGOAL}마리를 잡으면 성공!</p>
+   <div class="dq mq" id="mq"><p>시작 버튼을 누르면 문제가 나와요.</p></div><div class="mbar"><i id="mpr" style="width:0"></i></div>
+   <div class="mfield" id="mfield"><div class="moleg">${Array.from({length:9},(_,i)=>`<div class="mhole"><button class="mole" data-h="${i}" tabindex="-1">${MOLESVG}<span class="stars">✦ ✧ ✦</span><span class="w"></span></button></div>`).join('')}</div>
+    <div class="mready" id="mready"><p>두더지가 정답 팻말을 들고 튀어나와요.<br>헷갈리는 팻말에 속지 말고 정답만 잡아요!</p><button class="btn gold" id="mgo">시작!</button></div></div>
+   <div class="msg" id="molemsg"></div>`;
+  document.querySelectorAll('.mole').forEach(b=>b.onpointerdown=e=>{e.preventDefault();whack(+b.dataset.h,e)});
+  $('mgo').onclick=()=>{let n=3;$('mready').innerHTML=`<b class="big">${n}</b>`;sfx('ok');
+    const c=setInterval(()=>{n--;if(n>0){$('mready').innerHTML=`<b class="big">${n}</b>`;sfx('ok')}else{clearInterval(c);$('mready').remove();M.on=true;M.t0=Date.now();askM();M.tk=setInterval(tickM,80)}},700)};
 }
-const BSEC=5;let sKey='',sStart=0;
-function bLeft(){if(!bst||bst.end||bst.q==null)return 0;const k=bst.id+'-'+bst.n;if(k!==sKey){sKey=k;sStart=Date.now()}return Math.max(0,BSEC-(Date.now()-sStart)/1000)}
-setInterval(()=>{const c=$('bcnt');if(!c)return;const l=bLeft(),t=Math.ceil(l);if(c.dataset.t!==String(t)){c.dataset.t=t;if(t>0)c.textContent=`⏱ ${t}초`;else if(TEACHER){if(!$('bingo').hidden)drawBingoT()}else drawBingo()}},200);
-function drawBingo(){
-  if(!$('bgrid')||!B)return;
-  const live=bst&&!bst.end&&bst.id===B.id,hasQ=live&&bst.q!=null,left=hasQ?bLeft():0,open=hasQ&&B.last!==bst.n&&left>0,lines=bLines(),onLine=new Set(lines.flat());
-  $('bq').innerHTML=!db?'<p>선생님 화면과 연결되지 않았어요.</p>':!bst?'<p>선생님이 빙고를 시작하면 문제가 나와요. 잠시 기다려요!</p>':bst.end?`<p>빙고가 끝났어요! ${lines.length}줄 빙고</p>`:!hasQ?'<p>곧 선생님이 첫 문제를 낼 거예요. 내 빙고판을 살펴보세요!</p>':`<small>문제 ${bst.n}</small><p>${BQ[bst.q][1]}</p>${open?`<div class="bcount" id="bcnt" data-t="${Math.ceil(left)}">⏱ ${Math.ceil(left)}초</div>`:B.last===bst.n?'<p class="how">답을 골랐어요. 다음 문제를 기다려요.</p>':'<div class="bcount off">시간 끝! 다음 문제를 기다려요.</div>'}`;
-  $('bgrid').innerHTML=B.lay.map((a,i)=>{const m=B.mk[i],cls=(m==='o'?'o':m==='x'?'x':open?'open':'')+(onLine.has(i)?' line':'');
-    return `<button class="bc ${cls}" data-i="${i}" ${open&&m==='.'?'':'disabled'} aria-label="${BQ[a][0]}${m==='o'?' 정답':m==='x'?' 사용 못 함':''}">${BQ[a][0]}</button>`}).join('');
-  document.querySelectorAll('.bc.open').forEach(b=>b.onclick=()=>pickB(+b.dataset.i));
-  $('bbn').textContent=lines.length;$('bok').textContent=B.ok;
-  $('bact').innerHTML=!db||(bst&&bst.end)?'<button class="btn" id="bGo">5단계 생각 저울로</button>':'';
-  if($('bGo'))$('bGo').onclick=finishBingo;
+const mCur=()=>M.qs[M.qi];
+const mSec=()=>M.t0?Math.floor((Date.now()-M.t0)/1000)+M.pen:0;
+function askM(){$('mq').innerHTML=`<small>문제 ${M.hit+1} / ${MGOAL}</small><p>${BQ[mCur()][1]}</p>`;M.lastOk=Date.now();M.next=Date.now()+350}
+function moleUp(h,a,ms){const el=document.querySelector(`.mole[data-h="${h}"]`);if(!el)return;el.className='mole up';el.querySelector('.w').textContent=BQ[a][0];el.setAttribute('aria-label',BQ[a][0]);el.tabIndex=0;M.holes[h]={a,until:Date.now()+ms,el}}
+function moleDown(h,cls){const m=M.holes[h];if(!m)return;M.holes[h]=null;const el=m.el;el.tabIndex=-1;if(cls){el.className='mole up '+cls;setTimeout(()=>{if(!M.holes[h])el.className='mole'},cls==='bonk'?380:520)}else el.className='mole'}
+function tickM(){
+  if(!M||!M.on||$('mole').hidden||!$('mfield'))return;
+  const now=Date.now(),prog=M.hit/MGOAL;
+  $('moletm').textContent=mSec();
+  M.holes.forEach((m,h)=>{if(m&&now>m.until)moleDown(h)});
+  if(M.lock||now<M.next)return;
+  const up=M.holes.filter(Boolean),free=M.holes.map((m,i)=>m?-1:i).filter(i=>i>=0);
+  if(up.length>=3||!free.length){M.next=now+150;return}
+  const q=mCur(),okUp=up.some(m=>m.a===q);
+  let a;
+  if(!okUp&&(now-M.lastOk>1500||Math.random()<.38)){a=q;M.lastOk=now}
+  else{const used=new Set(up.map(m=>m.a));const pool=BQ.map((_,i)=>i).filter(i=>i!==q&&!used.has(i));a=pool[Math.floor(Math.random()*pool.length)]}
+  moleUp(free[Math.floor(Math.random()*free.length)],a,1900-prog*600);
+  M.next=now+(820-prog*300)*(.75+Math.random()*.5);
 }
-function pickB(i){
-  if(!bst||bst.end||bst.q==null||bst.id!==B.id||B.last===bst.n||B.mk[i]!=='.'||bLeft()<=0)return;
-  const before=bLines().length,ok=B.lay[i]===bst.q,mk=B.mk.split('');mk[i]=ok?'o':'x';
-  Object.assign(B,{mk:mk.join(''),last:bst.n,lr:ok?'o':'x'});if(ok)B.ok++;
-  const after=bLines().length;B.bingo=after;
-  rec({b4:{id:B.id,lay:B.lay,mk:B.mk,last:B.last,lr:B.lr,ok:B.ok,bingo:B.bingo}});
-  drawBingo();
-  const cell=document.querySelector(`.bc[data-i="${i}"]`);
-  if(ok){sfx('ok');$('bmsg').textContent=`정답! '${BQ[bst.q][0]}' 칸에 ○를 받았어요.`;
-    if(after>before){boom(cell);const w=document.createElement('div');w.className='bingofx';w.innerHTML=`<b>${after}줄 빙고!</b>`;document.body.appendChild(w);
-      w.animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)',offset:.2},{opacity:1,offset:.75},{opacity:0}],{duration:1500}).onfinish=()=>w.remove()}}
-  else{sfx('bad');$('bmsg').textContent=`앗! 정답은 '${BQ[bst.q][0]}'이었어요. 고른 칸은 이제 빙고에 쓸 수 없어요.`}
+function hammerAt(e){if(calm||!e||e.clientX==null)return;const h=document.createElement('div');h.className='hammer';h.style.left=e.clientX+'px';h.style.top=e.clientY+'px';
+  h.innerHTML='<svg viewBox="0 0 64 64"><path d="M30 28l24 24-6 6-24-24z" fill="#8a5a2b" stroke="#3b2a1a" stroke-width="2"/><rect x="4" y="8" width="36" height="20" rx="4" transform="rotate(45 22 18)" fill="#9e1f1f" stroke="#3b1210" stroke-width="3"/></svg>';
+  document.body.appendChild(h);setTimeout(()=>h.remove(),260)}
+function whack(h,e){
+  if(!M||!M.on||M.lock)return;const m=M.holes[h];if(!m)return;hammerAt(e);
+  if(m.a===mCur()){
+    sfx('ok');boom(m.el);moleDown(h,'bonk');M.hit++;M.qi++;$('mhit').textContent=M.hit;$('mpr').style.width=(M.hit/MGOAL*100)+'%';
+    $('molemsg').textContent=`콩! 정답은 '${BQ[m.a][0]}'! ${M.hit<MGOAL?'다음 문제!':''}`;
+    M.lock=true;setTimeout(()=>M.holes.forEach((x,i)=>x&&moleDown(i)),120);
+    if(M.hit>=MGOAL){setTimeout(finishMole,600);return}
+    setTimeout(()=>{M.lock=false;askM()},650)}
+  else{
+    sfx('bad');moleDown(h,'oops');M.wrong++;M.pen+=MPEN;$('mwr').textContent=M.wrong;$('moletm').textContent=mSec();
+    const tp=$('mtp');tp.classList.add('pen');setTimeout(()=>tp.classList.remove('pen'),700);
+    $('mq').classList.remove('flash');void $('mq').offsetWidth;$('mq').classList.add('flash');
+    $('molemsg').textContent=`앗! '${BQ[m.a][0]}' 두더지는 정답이 아니에요. +${MPEN}초!`}
 }
-function finishBingo(){rec({stage:'5단계 중',s4:{bingo:bLines().length,ok:B?B.ok:0}});show('think',true)}
+function finishMole(){
+  M.on=false;clearInterval(M.tk);const sec=mSec();
+  rec({stage:'5단계 중',s4:{sec,wrong:M.wrong}});
+  popup('두더지 다 잡았어요!',`${sec}초 만에 정답 두더지 ${MGOAL}마리를 잡았어요! (틀림 ${M.wrong}번) 이제 마지막 5단계 '${U.think.title}'에 도전해요.`,[['5단계 생각 저울','btn',()=>show('think',true)]])}
 // 5단계 생각 저울
 let tq=[],tk=0,tlock=false,bins=[[],[]],ang=0;
 const IC=k=>`<svg viewBox="0 0 40 40" aria-hidden="true">${ICON[k]||ICON.sun}</svg>`;
@@ -656,7 +664,7 @@ function showSum(){
     <div class="scol smoon"><h3>${IC(U.think.b.icon)}${U.think.b.label}</h3><ul>${li(0)}</ul></div>
    </div>
    <p class="sline">${U.think.sline}</p>
-   <div class="actions"><button class="btn" id="goWrite">내 생각 쓰러 가기</button></div></div></div>`;
+   <div class="actions"><button class="btn cta" id="goWrite">✍️ 내 생각 쓰러 가기 ▶</button></div></div></div>`;
   $('goWrite').onclick=showWrite;scrollTo({top:0,behavior:'smooth'});
 }
 function showWrite(){
@@ -724,30 +732,31 @@ function show(v,fresh){
   if(!U&&v!=='enter'&&v!=='rec')return;
   if(v==='rec'&&window.drawRec)setTimeout(drawRec);
   if(v==='story'&&playing&&location.hash!=='#teacher'&&$('story').hidden){if(!peek)return;peek--;peekUsed=true;rec({p1:1});peekUI()}
-  if(!TEACHER&&['game','match','defend','bingo','think'].includes(v)&&me)stageView=v;
-  for(const s of ['enter','story','game','match','defend','bingo','think','rec'])$(s).hidden=v!==s;
+  if(!TEACHER&&['game','match','defend','mole','think'].includes(v)&&me)stageView=v;
+  for(const s of ['enter','story','game','match','defend','mole','think','rec'])$(s).hidden=v!==s;
   $('tStory').setAttribute('aria-selected',v==='story');
-  if($('tMatch')){$('tGame').setAttribute('aria-selected',v==='game');$('tMatch').setAttribute('aria-selected',v==='match');$('tDef').setAttribute('aria-selected',v==='defend');$('tBingo').setAttribute('aria-selected',v==='bingo');$('tThink').setAttribute('aria-selected',v==='think');$('tRec').setAttribute('aria-selected',v==='rec')}
+  if($('tMatch')){$('tGame').setAttribute('aria-selected',v==='game');$('tMatch').setAttribute('aria-selected',v==='match');$('tDef').setAttribute('aria-selected',v==='defend');$('tMole').setAttribute('aria-selected',v==='mole');$('tThink').setAttribute('aria-selected',v==='think');$('tRec').setAttribute('aria-selected',v==='rec')}
   else $('tGame').setAttribute('aria-selected',v!=='story');
   if(v==='game'&&!$('board'))newGame();
   if(v==='match'&&(fresh||!$('mgrid')))newMatch();
   if(v==='defend'&&(fresh||!$('field')))newDefend();
-  if(v==='bingo'){if(TEACHER)drawBingoT();else if(fresh||!$('bgrid'))newBingo()}
+  if(v==='mole'&&(fresh||!$('mfield')))newMole();
+  if(v!=='mole'&&M&&M.tk){clearInterval(M.tk);M.on=false}
   if(v==='think'&&(fresh||!$('tcard')))newThink();
   scrollTo({top:0,behavior:'smooth'});
 }
 $('tStory').onclick=()=>show('story');$('tGame').onclick=()=>{if(!U)return;TEACHER?show('game'):goStage()};
 if(location.hash==='#teacher'){
   const tb=document.querySelector('.tabs');
-  tb.insertAdjacentHTML('beforeend','<button role="tab" id="tMatch" aria-selected="false">2단계</button><button role="tab" id="tDef" aria-selected="false">3단계</button><button role="tab" id="tBingo" aria-selected="false">4단계</button><button role="tab" id="tThink" aria-selected="false">5단계</button><button role="tab" id="tRec" aria-selected="false">학생 기록</button>');
+  tb.insertAdjacentHTML('beforeend','<button role="tab" id="tMatch" aria-selected="false">2단계</button><button role="tab" id="tDef" aria-selected="false">3단계</button><button role="tab" id="tMole" aria-selected="false">4단계</button><button role="tab" id="tThink" aria-selected="false">5단계</button><button role="tab" id="tRec" aria-selected="false">학생 기록</button>');
   $('tRec').onclick=()=>show('rec');
   let rows={},armed=false;
   const drawRec=()=>{const list=Object.values(rows||{}).filter(r=>r&&r.num).sort((a,b)=>a.num-b.num);
     const done=list.filter(r=>r.stage==='완료').length;
     $('rec').innerHTML=roomBox()+`<div class="bar"><h2>학생 기록</h2><div class="stat"><span class="pill">참여 <b>${list.length}</b>명</span><span class="pill">완료 <b>${done}</b>명</span></div></div>
      ${db?'':'<p class="msg">기록 저장소에 연결되지 않았어요. GitHub 주소에서 열어 주세요.</p>'}
-     <div class="scroll"><table class="rk"><thead><tr><th>번호</th><th>1단계 시간</th><th>1단계 확인</th><th>2단계 시간</th><th>2단계 뒤집기</th><th>3단계 시간</th><th>3단계 틀림</th><th>4단계 빙고</th><th>지금</th><th>지우기</th></tr></thead><tbody>
-     ${list.map(r=>`<tr><td class="num">${Number(r.num)}번</td><td>${r.s1?Number(r.s1.sec)+'초':'-'}</td><td>${r.s1?Number(r.s1.tries)+'번':'-'}</td><td>${r.s2?Number(r.s2.sec)+'초':'-'}</td><td>${r.s2?Number(r.s2.flips)+'번':'-'}</td><td>${r.s3?Number(r.s3.sec)+'초':'-'}</td><td>${r.s3?Number(r.s3.wrong)+'번':'-'}</td><td>${r.s4?Number(r.s4.bingo)+'줄 · 정답 '+Number(r.s4.ok):r.b4?Number(r.b4.bingo||0)+'줄 (진행 중)':'-'}</td><td class="${r.stage==='완료'?'tot':''}">${String(r.stage||'').replace(/[<>&]/g,'')}</td><td><button class="del" data-n="${Number(r.num)}">지우기</button></td></tr>`).join('')||'<tr><td colspan="10">아직 들어온 학생이 없어요.</td></tr>'}
+     <div class="scroll"><table class="rk"><thead><tr><th>번호</th><th>1단계 시간</th><th>1단계 확인</th><th>2단계 시간</th><th>2단계 뒤집기</th><th>3단계 시간</th><th>3단계 틀림</th><th>4단계 시간</th><th>4단계 틀림</th><th>지금</th><th>지우기</th></tr></thead><tbody>
+     ${list.map(r=>`<tr><td class="num">${Number(r.num)}번</td><td>${r.s1?Number(r.s1.sec)+'초':'-'}</td><td>${r.s1?Number(r.s1.tries)+'번':'-'}</td><td>${r.s2?Number(r.s2.sec)+'초':'-'}</td><td>${r.s2?Number(r.s2.flips)+'번':'-'}</td><td>${r.s3?Number(r.s3.sec)+'초':'-'}</td><td>${r.s3?Number(r.s3.wrong)+'번':'-'}</td><td>${r.s4&&r.s4.sec!=null?Number(r.s4.sec)+'초':'-'}</td><td>${r.s4&&r.s4.sec!=null?Number(r.s4.wrong)+'번':'-'}</td><td class="${r.stage==='완료'?'tot':''}">${String(r.stage||'').replace(/[<>&]/g,'')}</td><td><button class="del" data-n="${Number(r.num)}">지우기</button></td></tr>`).join('')||'<tr><td colspan="11">아직 들어온 학생이 없어요.</td></tr>'}
      </tbody></table></div>
      <h3 class="oph">학생 생각</h3>
      <div class="ops">${list.filter(r=>r.opinion&&r.opinion.text).map(r=>`<div class="op ${r.opinion.side==='a'?'osun':'omoon'}"><b>${Number(r.num)}번 · ${esc(r.opinion.side==='a'?U.think.pa.label:U.think.pb.label)}</b><p>${esc(r.opinion.text)}</p></div>`).join('')||'<p class="note">아직 제출한 생각이 없어요.</p>'}</div>
@@ -758,38 +767,21 @@ if(location.hash==='#teacher'){
       if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='한 번 더';setTimeout(()=>{b.classList.remove('arm');b.textContent='지우기'},3000);return}
       b.disabled=true;db&&db.ref(RP()+'/s/'+b.dataset.n).remove()});
     $('clr').onclick=()=>{if(!armed){armed=true;$('clr').textContent='정말 지울까요? 한 번 더 누르세요';setTimeout(()=>{armed=false;$('clr')&&($('clr').textContent='기록 모두 지우기')},4000);return}
-      armed=false;db&&db.ref(RP()+'/s').remove();db&&db.ref(RP()+'/bingo').remove()}};
-  const tListen=()=>{if(db)db.ref(RP()+'/s').on('value',sn=>{rows=sn.val()||{};if(!$('rec').hidden)drawRec();if(!$('bingo').hidden)drawBingoT()},e=>console.error(e))};window.tListen=tListen;
-  let ansOn=false,bArm='',ansKey='',ansDone={};
-  drawBingoT=()=>{bingoListen();const st=bst,asked=st&&st.asked||[],live=st&&!st.end,hasQ=live&&st.q!=null;
-    const list=st?Object.values(rows||{}).filter(r=>r&&r.num&&r.b4&&r.b4.id===st.id):[];
-    const ans=hasQ?list.filter(r=>r.b4.last===st.n):[],right=ans.filter(r=>r.b4.lr==='o').length,bg=list.filter(r=>r.b4.bingo>0).length;
-    const left=hasQ?bLeft():0;if(hasQ){const k=st.id+'-'+st.n;if(k!==ansKey){ansKey=k;ansOn=false}if(left<=0&&!ansDone[k]){ansDone[k]=1;ansOn=true}}
-    $('bingo').innerHTML=`<div class="bar"><h2>4단계 · ${U.title} 빙고 (문제 내기)</h2><div class="stat"><span class="pill">문제 <b>${st?st.n||0:0}</b> / ${BQ.length}</span><span class="pill">답한 학생 <b>${ans.length}</b>명</span><span class="pill">맞힌 학생 <b>${right}</b>명</span><span class="pill">빙고 달성 <b>${bg}</b>명</span></div></div>
-     ${db?'':'<p class="msg">기록 저장소에 연결되지 않았어요. GitHub 주소에서 열어 주세요.</p>'}
-     <div class="dq tq">${!st?'<p>아직 빙고를 시작하지 않았어요.</p><p class="how">학생들이 4단계에 들어오면 <b>빙고 시작</b>을 누르세요. 문제는 화면에 크게 나오고, 학생 화면에도 같이 나와요.</p>':st.end?`<p>빙고가 끝났어요!</p><p class="how">학생들 화면에 결과와 5단계로 가는 버튼이 나왔어요.</p>`:!hasQ?'<p>빙고판 준비 완료!</p><p class="how"><b>첫 문제 내기</b>를 누르세요.</p>':`<small>문제 ${st.n}</small><p>${BQ[st.q][1]}</p>${ansOn?`<div class="bans">정답 · ${BQ[st.q][0]}</div>`:left>0?`<div class="bcount" id="bcnt" data-t="${Math.ceil(left)}">⏱ ${Math.ceil(left)}초</div>`:''}`}</div>
-     <div class="actions">${!st||st.end?'<button class="btn" id="bStart">빙고 시작</button>':`<button class="btn gold" id="bNext" ${asked.length>=BQ.length?'disabled':''}>${hasQ?'다음 문제':'첫 문제 내기'}</button>${hasQ?`<button class="btn alt" id="bShow">${ansOn?'정답 숨기기':'정답 보기'}</button>`:''}<button class="btn danger" id="bEnd">${bArm==='end'?'정말 끝낼까요? 한 번 더':'빙고 끝내기'}</button><button class="btn alt" id="bNew">${bArm==='new'?'새 판으로? 한 번 더':'새 빙고판'}</button>`}</div>
-     <p class="note">학생은 문제마다 한 칸만 누를 수 있어요. 맞히면 ○, 틀리면 그 칸은 ✕가 되어 빙고에 쓸 수 없어요. 16문제를 다 내기 전에 끝내도 돼요.</p>`;
-    const ref=db&&db.ref(RP()+'/bingo');
-    const start=()=>{ansOn=false;bArm='';ref&&ref.set({id:Date.now(),n:0,end:false})};
-    const arm=(k,f)=>{if(bArm!==k){bArm=k;drawBingoT();setTimeout(()=>{if(bArm===k){bArm='';drawBingoT()}},3500);return}bArm='';f()};
-    if($('bStart'))$('bStart').onclick=start;
-    if($('bNext'))$('bNext').onclick=()=>{const rest=BQ.map((_,i)=>i).filter(i=>!asked.includes(i));if(!rest.length||!ref)return;const q=rest[Math.floor(Math.random()*rest.length)];ansOn=false;ref.update({q,n:(st.n||0)+1,asked:[...asked,q]})};
-    if($('bShow'))$('bShow').onclick=()=>{ansOn=!ansOn;drawBingoT()};
-    if($('bEnd'))$('bEnd').onclick=()=>arm('end',()=>ref&&ref.update({end:true}));
-    if($('bNew'))$('bNew').onclick=()=>arm('new',start)};
+      armed=false;db&&db.ref(RP()+'/s').remove()}};
+  const tListen=()=>{if(db)db.ref(RP()+'/s').on('value',sn=>{rows=sn.val()||{};if(!$('rec').hidden)drawRec()},e=>console.error(e))};window.tListen=tListen;
   window.drawRec=drawRec;
   $('tGame').textContent='1단계';$('tStory').textContent='이야기';
-  $('tMatch').onclick=()=>show('match',true);$('tBingo').onclick=()=>show('bingo');$('tThink').onclick=()=>show('think',true);$('tDef').onclick=()=>show('defend',true);
+  $('tMatch').onclick=()=>show('match',true);$('tMole').onclick=()=>show('mole',true);$('tThink').onclick=()=>show('think',true);$('tDef').onclick=()=>show('defend',true);
   
 }
 // ───── 단원과 방 ─────
 function setUnit(id){
   U=UNITS[id];unitId=id;EV=U.ev;PAIRS=U.pairs;DQ=U.def.qs;RD=U.def.rounds;BQ=U.bingo;TH=U.think.cards;cur=0;
-  $('ttl').innerHTML=U.head;$('sub').textContent=TEACHER?'교사용 화면 · 1~5단계를 바로 골라 볼 수 있어요 · 4단계에서 빙고 문제를 내요':U.sub;
+  $('ttl').innerHTML=U.head;$('sub').textContent=TEACHER?'교사용 화면 · 1~5단계를 바로 골라 볼 수 있어요':U.sub;
   document.title=U.title+' 이야기';
   $('roomchip').innerHTML=`<span>방 <b>${esc(room)}</b></span><span>${esc(U.book)} · ${esc(U.title)}</span>`;
-  ['game','match','defend','bingo','think'].forEach(k=>$(k).innerHTML='');
+  if(M&&M.tk)clearInterval(M.tk);M=null;
+  ['game','match','defend','mole','think'].forEach(k=>$(k).innerHTML='');
 }
 const unitCards=(pick)=>UNIT_ORDER.map(id=>{const u=UNITS[id];return `<button class="ucard ${pick===id?'on':''}" data-u="${id}"><small>${esc(u.book)}</small><b>${esc(u.title)}</b><span>${esc(u.ev[0].y)} ~ ${esc(u.ev[7].y)}</span></button>`}).join('');
 function studentEnter(msg){
@@ -847,7 +839,7 @@ function createRoom(id,tries){
     room=c;try{localStorage.setItem('hist-troom',c)}catch(e){}
     startTeacher(id)}).catch(e=>{console.error(e);$('smsg').textContent='방을 만들지 못했어요: '+e.message;$('mk').disabled=false});
 }
-function startTeacher(id){setUnit(id);drawStory();window.tListen&&tListen();bingoListen();show('rec')}
+function startTeacher(id){setUnit(id);drawStory();window.tListen&&tListen();show('rec')}
 function init(){
   if(TEACHER){
     let c=null;try{c=localStorage.getItem('hist-troom')}catch(e){}
